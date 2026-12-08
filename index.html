@@ -336,6 +336,20 @@
       background-color: #F7F5FA;
       transform: scale(0.992);
     }
+/* 尚未選擇電影時，「選擇時間」卡片呈灰掉停用狀態（對齊 訂票頁_2.png） */
+    .selector-card.disabled {
+      border-color: #6E627D;
+      cursor: not-allowed;
+      pointer-events: none; /* 徹底禁止點擊與按壓回饋 */
+    }
+
+    .selector-card.disabled .selector-label {
+      color: #6E627D;
+    }
+
+    .selector-card.disabled .selector-value.placeholder {
+      color: #9DA4B0;
+    }
 
     /* 一般文字顏色：#2D1B42 */
     .selector-label {
@@ -570,6 +584,159 @@
       left: 0;
       transition: top 0.06s linear;
     }
+/* ==========================================================================
+       7-3. 「選擇時間」下拉選單（選擇日期 -> 1秒後跳轉 -> < 選擇場次）
+       ========================================================================== */
+    .time-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      height: 320px; /* 精準對齊截圖高度，底部剛好留白在導覽列上方 */
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 20px 18px 20px 26px;
+      z-index: 15;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+      flex-direction: column;
+    }
+
+    .time-dropdown.open {
+      display: flex;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    /* 下拉選單標題列（「選擇日期」或「< 選擇場次」） */
+    .time-dropdown-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-left: 4px;
+      flex-shrink: 0;
+    }
+
+    .time-dropdown-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.5px;
+    }
+
+    /* 選擇場次左上角的「< 選擇場次」返回日期按鈕 */
+    .time-back-btn {
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      cursor: pointer;
+      padding: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .time-back-btn:active {
+      opacity: 0.6;
+    }
+
+    /* 日期／場次可滑動列表 + 右側進度條容器 */
+    .time-list-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .time-pill-list {
+      flex: 1;
+      list-style: none;
+      overflow-y: auto;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+
+    .time-pill-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 單一日期或場次圓角膠囊框（對齊截圖：深紫細框線、圓角膠囊、選中亮淺紫底 #EDEAF1） */
+    .time-pill-item {
+      width: 100%;
+      min-height: 62px;
+      border: 1.2px solid var(--color-ink);
+      border-radius: 31px;
+      background-color: #FFFFFF;
+      padding: 0 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .time-pill-item:active {
+      transform: scale(0.99);
+    }
+
+    /* 點選日期／場次時亮起淺紫色底（對齊圖二與圖四） */
+    .time-pill-item.selected {
+      background-color: #EDEAF1;
+      color: var(--color-header-bg);
+    }
+
+/* 訂票完成三項選擇後，右下角出現的黃色圓形「下一步」箭頭按鈕 */
+    .booking-next-btn {
+      display: none;
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.14);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .booking-next-btn.visible {
+      display: flex;
+      animation: nextBtnPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .booking-next-btn:hover {
+      filter: brightness(0.97);
+    }
+
+    .booking-next-btn:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes nextBtnPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.82);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
 
     /* ==========================================================================
        8. 其他底部導覽分頁（電影 / 購餐 / 票券 / 我的 占位畫面）
@@ -791,11 +958,42 @@
           </div>
         </div>
 
-        <!-- 3. 選擇時間卡片 -->
-        <div class="selector-card" id="card-time">
-          <span class="selector-label">選擇時間</span>
-          <span class="selector-value placeholder" id="value-time">選擇時間</span>
+      <!-- 3. 選擇時間群組（卡片 + 日期列表 -> 1秒後跳轉 -> < 選擇場次列表） -->
+        <div class="selector-group" id="time-group">
+          <div class="selector-card disabled" id="card-time" onclick="handleTimeCardClick(event)">
+            <span class="selector-label">選擇時間</span>
+            <span class="selector-value placeholder" id="value-time">選擇時間</span>
+          </div>
+
+          <!-- 展開的選擇日期 / 選擇場次下拉選單 -->
+          <div class="time-dropdown" id="time-dropdown" onclick="event.stopPropagation()">
+            <div class="time-dropdown-header" id="time-dropdown-header">
+              <span class="time-dropdown-title">選擇日期</span>
+            </div>
+
+            <div class="time-list-wrapper">
+              <ul class="time-pill-list" id="time-pill-list" onscroll="updateTimeScrollbar()"></ul>
+              <div class="custom-scrollbar-track" id="time-scroll-track">
+                <div class="custom-scrollbar-thumb" id="time-scroll-thumb"></div>
+              </div>
+            </div>
+          </div>
         </div>
+
+<!-- 3 步驟皆完成時，顯示於訂票頁右下角的「下一步」黃色圓形箭頭按鈕 -->
+        <button
+          type="button"
+          class="booking-next-btn"
+          id="booking-next-btn"
+          aria-label="下一步"
+          onclick="handleBookingNextStep(event)"
+        >
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+
       </main>
     </section>
 
@@ -1158,6 +1356,7 @@
       requestAnimationFrame(updateMovieScrollbar);
     }
 
+   // 選擇電影：更新清單深紫色高亮、上方卡片顯示片名（>8字自動兩排）、收合選單，並點亮解鎖「選擇時間」
     function selectMovie(movieTitle) {
       selectedMovie = movieTitle;
 
@@ -1166,10 +1365,255 @@
       movieValueEl.classList.remove('placeholder');
       movieValueEl.classList.toggle('two-line', formatted.isTwoLine);
 
+      // 選完電影後，移除「選擇時間」的灰掉狀態，讓它可以點擊
+      const timeCardEl = document.getElementById('card-time');
+      if (timeCardEl) {
+        timeCardEl.classList.remove('disabled');
+      }
+
       renderMovieOptions(movieSearchInputEl.value);
       closeMovieDropdown();
       movieSearchInputEl.blur();
     }
+
+    // 點擊「選擇時間」卡片時的防護與觸發入口（未選電影時不執行任何動作）
+  /**
+     * 功能六：選擇時間下拉選單（選擇日期 -> 亮紫後約 1 秒自動跳轉 -> < 選擇場次 -> 亮紫並更新上方卡片）
+     */
+    const DATE_OPTIONS = [
+      '12/7 (一)',
+      '12/8 (二)',
+      '12/9 (三)',
+      '12/10 (四)',
+      '12/11 (五)',
+      '12/12 (六)',
+      '12/13 (日)'
+    ];
+
+    const SHOWTIME_OPTIONS = [
+      { time: '10：30', hall: '1廳 [ 64席 ]' },
+      { time: '12：30', hall: '2廳 [ 128席 ]' },
+      { time: '14：30', hall: '3廳 [ 240席 ]' },
+      { time: '16：30', hall: '1廳 [ 64席 ]' },
+      { time: '19：00', hall: '2廳 [ 128席 ]' },
+      { time: '21：30', hall: '3廳 [ 240席 ]' }
+    ];
+
+    let selectedDate = null;
+    let selectedShowtime = null;
+    let timeStep = 'date'; // 'date'（選擇日期）或 'showtime'（選擇場次）
+    let dateTransitionTimer = null;
+    let closeTimeTimer = null;
+
+    const timeDropdownEl = document.getElementById('time-dropdown');
+    const timeDropdownHeaderEl = document.getElementById('time-dropdown-header');
+    const timePillListEl = document.getElementById('time-pill-list');
+    const timeValueEl = document.getElementById('value-time');
+    const timeScrollTrackEl = document.getElementById('time-scroll-track');
+    const timeScrollThumbEl = document.getElementById('time-scroll-thumb');
+
+    // 點擊「選擇時間」卡片：未選電影前不反應；已選電影則展開日期／場次選單
+    function handleTimeCardClick(event) {
+      event.stopPropagation();
+      if (!selectedMovie) {
+        return;
+      }
+      closeCinemaDropdown();
+      closeMovieDropdown();
+
+      const willOpen = !timeDropdownEl.classList.contains('open');
+      timeDropdownEl.classList.toggle('open', willOpen);
+
+      if (willOpen) {
+        if (!selectedDate) {
+          renderDateStep();
+        } else if (timeStep === 'showtime') {
+          renderShowtimeStep();
+        } else {
+          renderDateStep();
+        }
+      }
+    }
+
+    // 步驟 A：渲染「選擇日期」列表
+    function renderDateStep() {
+      timeStep = 'date';
+      if (dateTransitionTimer) clearTimeout(dateTransitionTimer);
+
+      timeDropdownHeaderEl.innerHTML = `<span class="time-dropdown-title">選擇日期</span>`;
+      timePillListEl.innerHTML = '';
+      timePillListEl.scrollTop = 0;
+
+      DATE_OPTIONS.forEach(dateStr => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.textContent = dateStr;
+
+        if (dateStr === selectedDate) {
+          li.classList.add('selected');
+        }
+
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectDateOption(dateStr);
+        });
+
+        timePillListEl.appendChild(li);
+      });
+
+      requestAnimationFrame(updateTimeScrollbar);
+    }
+
+    // 點選日期後亮紫色，約 1 秒後自動跳轉到「選擇場次」
+    function selectDateOption(dateStr) {
+      selectedDate = dateStr;
+      selectedShowtime = null;
+
+      timePillListEl.querySelectorAll('.time-pill-item').forEach(el => {
+        el.classList.toggle('selected', el.textContent === dateStr);
+      });
+
+      if (dateTransitionTimer) clearTimeout(dateTransitionTimer);
+      dateTransitionTimer = setTimeout(() => {
+        renderShowtimeStep();
+      }, 1000);
+    }
+
+    // 步驟 B：渲染「< 選擇場次」列表，左上角提供返回選擇日期按鈕
+    function renderShowtimeStep() {
+      timeStep = 'showtime';
+      timeDropdownHeaderEl.innerHTML = `
+        <button type="button" class="time-back-btn" onclick="backToDateStep(event)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>選擇場次</span>
+        </button>
+      `;
+
+      timePillListEl.innerHTML = '';
+      timePillListEl.scrollTop = 0;
+
+      SHOWTIME_OPTIONS.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.innerHTML = `<span>${item.time}</span><span>${item.hall}</span>`;
+
+        if (selectedShowtime && selectedShowtime.time === item.time && selectedShowtime.hall === item.hall) {
+          li.classList.add('selected');
+        }
+
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectShowtimeOption(item, li);
+        });
+
+        timePillListEl.appendChild(li);
+      });
+
+      requestAnimationFrame(updateTimeScrollbar);
+    }
+
+    // 點擊「< 選擇場次」回到「選擇日期」列表
+    function backToDateStep(event) {
+      if (event) event.stopPropagation();
+      renderDateStep();
+    }
+
+   const bookingNextBtnEl = document.getElementById('booking-next-btn');
+
+    // 依影院、電影、時間（含場次）是否皆已選擇，決定右下角「下一步」按鈕是否顯示
+    function updateBookingNextButton() {
+      const anyDropdownOpen =
+        (cinemaDropdownEl && cinemaDropdownEl.classList.contains('open')) ||
+        (movieDropdownEl && movieDropdownEl.classList.contains('open')) ||
+        (timeDropdownEl && timeDropdownEl.classList.contains('open'));
+
+      const isCompleted = Boolean(selectedCinema && selectedMovie && selectedDate && selectedShowtime);
+      if (bookingNextBtnEl) {
+        bookingNextBtnEl.classList.toggle('visible', isCompleted && !anyDropdownOpen);
+      }
+    }
+
+    // 點選場次後亮紫色，上方卡片文字改變為「日期 時間」；不自動退出，讓使用者點空白處收起選單
+    function selectShowtimeOption(item, liEl) {
+      selectedShowtime = item;
+
+      timePillListEl.querySelectorAll('.time-pill-item').forEach(el => {
+        el.classList.remove('selected');
+      });
+      liEl.classList.add('selected');
+
+      timeValueEl.textContent = `${selectedDate}  ${item.time}`;
+      timeValueEl.classList.remove('placeholder');
+
+      updateBookingNextButton();
+    }
+
+    // 點擊右下角「下一步」按鈕的觸發入口（後續可接續前往選位畫面）
+    function handleBookingNextStep(event) {
+      if (event) event.stopPropagation();
+      console.log('前往下一步選位：', {
+        cinema: selectedCinema,
+        movie: selectedMovie,
+        date: selectedDate,
+        showtime: selectedShowtime
+      });
+    }
+
+    // 更新日期／場次選單右側滑動進度條
+    function updateTimeScrollbar() {
+      const scrollHeight = timePillListEl.scrollHeight;
+      const clientHeight = timePillListEl.clientHeight;
+      const scrollTop = timePillListEl.scrollTop;
+      const trackHeight = timeScrollTrackEl.clientHeight;
+
+      if (scrollHeight <= clientHeight || trackHeight === 0) {
+        timeScrollThumbEl.style.opacity = '0';
+        return;
+      }
+
+      timeScrollThumbEl.style.opacity = '1';
+      const thumbHeight = Math.max(40, (clientHeight / scrollHeight) * trackHeight);
+      const maxScrollTop = scrollHeight - clientHeight;
+      const maxThumbTop = trackHeight - thumbHeight;
+      const thumbTop = (scrollTop / maxScrollTop) * maxThumbTop;
+
+      timeScrollThumbEl.style.height = `${thumbHeight}px`;
+      timeScrollThumbEl.style.top = `${thumbTop}px`;
+    }
+
+    function closeTimeDropdown() {
+      if (dateTransitionTimer) clearTimeout(dateTransitionTimer);
+      if (closeTimeTimer) clearTimeout(closeTimeTimer);
+      timeDropdownEl.classList.remove('open');
+      updateBookingNextButton();
+    }
+
+    // 確保開啟影院／電影選單、切換頁面或點擊外部空白處時，一併關閉「選擇時間」選單
+    const _origCloseAll = window.closeAllDropdowns;
+    window.closeAllDropdowns = function () {
+      if (typeof _origCloseAll === 'function') _origCloseAll();
+      closeTimeDropdown();
+    };
+
+    const _origToggleCinema2 = window.toggleCinemaDropdown;
+    window.toggleCinemaDropdown = function (event) {
+      closeTimeDropdown();
+      _origToggleCinema2(event);
+    };
+
+    const _origToggleMovie2 = window.toggleMovieDropdown;
+    window.toggleMovieDropdown = function (event) {
+      closeTimeDropdown();
+      _origToggleMovie2(event);
+    };
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#time-group')) {
+        closeTimeDropdown();
+      }
+    });
 
     function handleMovieSearch() {
       const keyword = movieSearchInputEl.value;
