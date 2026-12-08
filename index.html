@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國賓看電影 App 互動原型 - 色票與選中文字修正版</title>
+  <!-- 引入 Noto Sans TC，確保跨平台字體一致 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. 全域設計變數（依最新指定色票修正，並讓已選擇文字顏色與頂部深紫標題欄相同）
+       ========================================================================== */
+    :root {
+      --phone-width: 393px;          /* iPhone 16 畫布寬度 */
+      --phone-height: 852px;         /* iPhone 16 畫布高度 */
+      --color-header-bg: #533E6C;    /* 頂部深紫標題欄背景色（同時用於已選擇的選項文字顏色） */
+      --color-ink: #2D1B42;          /* 深紫羅蘭文字與卡片細邊框色 */
+      --color-yellow: #F6B900;       /* 首頁訂票黃色圓形按鈕色 */
+      --color-gray-card: #E0E0E0;    /* 焦點活動淺灰大框底色 */
+      --color-placeholder: #868E9B;  /* 尚未選擇時的淺灰提示文字色 */
+      --color-nav-bg: #EDEAF1;       /* 底部功能狀態欄淺紫灰底色 */
+      --color-nav-inactive: #A8A3B3; /* 底部功能欄未選中圖示與文字淺灰色 */
+      --color-unselected: #B6B2BE;   /* 下拉選單未選中選項淺灰色 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 外層深色背景，將手機畫布水平垂直置中 */
+    body {
+      background-color: #26232C;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* ==========================================================================
+       2. 手機外框容器（嚴格鎖定 393 × 852 px，黑框以內才是實際畫面）
+       ========================================================================== */
+    .phone-frame {
+      width: var(--phone-width);
+      height: var(--phone-height);
+      background-color: #FFFFFF;
+      border: 1.5px solid #1C1C1C;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       3. 頁面切換容器（首頁 / 訂票頁 / 其他導覽分頁）
+       ========================================================================== */
+    .page {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      height: calc(100% - 78px); /* 扣除底部 78px 功能狀態欄高度 */
+      background-color: #FFFFFF;
+      position: relative;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. 頂部深紫色劉海標題欄
+       ========================================================================== */
+    .app-header {
+      background-color: var(--color-header-bg);
+      height: 110px;
+      padding: 50px 28px 16px 28px;
+      display: flex;
+      align-items: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      border-bottom: 1px solid #2A1F38;
+      z-index: 20;
+    }
+
+    .app-header h1 {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* 訂票頁左上角返回按鈕（< 訂票） */
+    .back-btn {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .back-btn:active {
+      opacity: 0.65;
+    }
+
+    /* ==========================================================================
+       5. 首頁內容區塊
+       ========================================================================== */
+    .home-content {
+      flex: 1;
+      padding: 36px 35px 18px 35px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .home-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .booking-entry-card {
+      width: calc(100% - 10px);
+      align-self: center;
+      height: 60px;
+      border: 1.5px solid var(--color-ink);
+      border-radius: 30px;
+      background-color: #FFFFFF;
+      padding: 0 44px 0 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .booking-entry-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 4px;
+    }
+
+    .yellow-arrow-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .yellow-arrow-btn:hover {
+      filter: brightness(0.96);
+    }
+
+    .yellow-arrow-btn:active {
+      transform: scale(0.92);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: 12px;
+      padding-left: 1px;
+    }
+
+    /* ==========================================================================
+       6. 跑馬燈輪播大框（支援自動輪播＋點擊左半上一張／右半下一張）
+       ========================================================================== */
+    .carousel-box {
+      width: 100%;
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .carousel-box.hot-movies {
+      height: 220px;
+      border: 1.5px solid var(--color-ink);
+      background-color: #FFFFFF;
+      margin-bottom: 24px;
+    }
+
+    .carousel-box.events {
+      height: 222px;
+      background-color: var(--color-gray-card);
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hot-movies .carousel-slide.slide-clean {
+      background-color: #FFFFFF;
+      color: var(--color-ink);
+    }
+
+    .events .carousel-slide.slide-clean {
+      background-color: var(--color-gray-card);
+      color: var(--color-ink);
+    }
+
+    .carousel-slide.slide-tinted-1 {
+      background: linear-gradient(135deg, #533E6C 0%, #86739C 100%);
+      color: #FFFFFF;
+    }
+
+    .carousel-slide.slide-tinted-2 {
+      background: linear-gradient(135deg, #2D1B42 0%, #6A5D7D 100%);
+      color: #FFFFFF;
+    }
+
+    .slide-caption {
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    .tap-zone.left {
+      left: 0;
+    }
+
+    .tap-zone.right {
+      right: 0;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .carousel-dots .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: rgba(45, 27, 66, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .carousel-dots .dot.active {
+      width: 14px;
+      border-radius: 99px;
+      background-color: var(--color-ink);
+    }
+
+    /* ==========================================================================
+       7. 訂票頁面內容區塊與「選擇影院」下拉選單
+       ========================================================================== */
+    .booking-content {
+      flex: 1;
+      padding: 36px 17px 24px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .selector-group {
+      position: relative;
+      width: 100%;
+    }
+
+    /* 單一選項圓角大框（2px 深紫框線、高 84px、圓角 26px） */
+    .selector-card {
+      width: 100%;
+      height: 84px;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      background-color: #FFFFFF;
+      padding: 0 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 5;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .selector-card:active {
+      background-color: #F7F5FA;
+      transform: scale(0.992);
+    }
+
+    .selector-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    /* 已選擇的選項文字顏色：與頂部深紫標題欄背景色（--color-header-bg: #533E6C）相同 */
+    .selector-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-header-bg);
+      letter-spacing: 0.3px;
+      text-align: right;
+    }
+
+    /* 尚未選擇時的提示文字顏色：使用 --color-placeholder (#868E9B) */
+    .selector-value.placeholder {
+      font-weight: 500;
+      color: var(--color-placeholder);
+    }
+
+    /* 下拉影院選單外框 */
+    .cinema-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 24px 28px 24px 32px;
+      z-index: 15;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .cinema-dropdown.open {
+      display: block;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    @keyframes dropdownFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cinema-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* 未選中影院：顯示淺灰色 */
+    .cinema-option {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-unselected);
+      line-height: 1.4;
+      cursor: pointer;
+      padding: 2px 0;
+      transition: color 0.15s ease, transform 0.1s ease;
+    }
+
+    .cinema-option:hover {
+      color: #8E899B;
+    }
+
+    .cinema-option:active {
+      transform: translateX(3px);
+    }
+
+    /* 被選擇的影院：文字顏色與頂部深紫標題欄背景色相同（#533E6C） */
+    .cinema-option.selected {
+      color: var(--color-header-bg);
+    }
+
+    /* ==========================================================================
+       8. 其他底部導覽分頁（電影 / 購餐 / 票券 / 我的 占位畫面）
+       ========================================================================== */
+    .placeholder-page-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: var(--color-placeholder);
+      font-size: 15px;
+    }
+
+    /* ==========================================================================
+       9. 底部功能狀態欄（5 個分頁按鈕，選中顯示深色、未選中顯示淺色）
+       ========================================================================== */
+    .bottom-nav {
+      height: 78px;
+      background-color: var(--color-nav-bg);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 4px 8px 10px 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 58px;
+      cursor: pointer;
+      color: var(--color-nav-inactive);
+      transition: color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-item svg {
+      width: 23px;
+      height: 23px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item span {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    /* 被選擇的分頁呈現深色（與頂部深紫標題欄背景色 #533E6C 一致） */
+    .nav-item.active {
+      color: var(--color-header-bg);
+    }
+
+    .nav-item.active span {
+      font-weight: 700;
+    }
+
+    .nav-item:active {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- iPhone 16 (393 × 852 px) 實際手機畫面黑框 -->
+  <div class="phone-frame" id="phone-frame">
+
+    <!-- ======================================================================
+         頁面 1：首頁
+         ====================================================================== -->
+    <section id="page-home" class="page active">
+      <header class="app-header">
+        <h1>首頁</h1>
+      </header>
+
+      <main class="home-content">
+        <!-- 訂票膠囊卡片＋黃色圓形右箭頭按鈕 -->
+        <div class="booking-entry-card">
+          <span class="booking-entry-title">訂票</span>
+          <button
+            type="button"
+            class="yellow-arrow-btn"
+            aria-label="前往訂票頁面"
+            onclick="goToPage('page-booking')"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 近期熱門跑馬燈 -->
+        <h2 class="section-title">近期熱門</h2>
+        <div class="carousel-box hot-movies" id="carousel-hot">
+          <div class="carousel-track">
+            <div class="carousel-slide slide-clean">
+              <span class="slide-caption">近期熱門圖片 1（點左半上一張／點右半下一張）</span>
+            </div>
+            <div class="carousel-slide slide-tinted-1">
+              <span class="slide-caption">近期熱門圖片 2</span>
+            </div>
+            <div class="carousel-slide slide-tinted-2">
+              <span class="slide-caption">近期熱門圖片 3</span>
+            </div>
+          </div>
+          <div class="tap-zone left" title="點擊切換上一張" onclick="hotCarousel.prev()"></div>
+          <div class="tap-zone right" title="點擊切換下一張" onclick="hotCarousel.next()"></div>
+          <div class="carousel-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <!-- 焦點活動跑馬燈 -->
+        <h2 class="section-title">焦點活動</h2>
+        <div class="carousel-box events" id="carousel-event">
+          <div class="carousel-track">
+            <div class="carousel-slide slide-clean">
+              <span class="slide-caption">焦點活動圖片 1（點左半上一張／點右半下一張）</span>
+            </div>
+            <div class="carousel-slide slide-tinted-1">
+              <span class="slide-caption">焦點活動圖片 2</span>
+            </div>
+            <div class="carousel-slide slide-tinted-2">
+              <span class="slide-caption">焦點活動圖片 3</span>
+            </div>
+          </div>
+          <div class="tap-zone left" title="點擊切換上一張" onclick="eventCarousel.prev()"></div>
+          <div class="tap-zone right" title="點擊切換下一張" onclick="eventCarousel.next()"></div>
+          <div class="carousel-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ======================================================================
+         頁面 2：訂票頁（含「選擇影院」下拉選單與上次選擇記憶）
+         ====================================================================== -->
+    <section id="page-booking" class="page">
+      <header class="app-header">
+        <button
+          type="button"
+          class="back-btn"
+          aria-label="返回首頁"
+          onclick="goToPage('page-home')"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>訂票</span>
+        </button>
+      </header>
+
+      <main class="booking-content" id="booking-content">
+        <!-- 1. 選擇影院群組（卡片 + 展開下拉選單） -->
+        <div class="selector-group" id="cinema-group">
+          <div class="selector-card" id="card-cinema" onclick="toggleCinemaDropdown(event)">
+            <span class="selector-label">選擇影院</span>
+            <!-- 右側顯示目前選中影院，初始化時由 JS 帶入上次選擇或預設「台北長春國賓影城」 -->
+            <span class="selector-value" id="value-cinema">台北長春國賓影城</span>
+          </div>
+
+          <!-- 展開的影院下拉選單（選項由 JS 依 CINEMA_LIST 自動渲染） -->
+          <div class="cinema-dropdown" id="cinema-dropdown">
+            <ul class="cinema-list" id="cinema-list"></ul>
+          </div>
+        </div>
+
+        <!-- 2. 選擇電影卡片 -->
+        <div class="selector-card" id="card-movie">
+          <span class="selector-label">選擇電影</span>
+          <span class="selector-value placeholder" id="value-movie">選擇電影</span>
+        </div>
+
+        <!-- 3. 選擇時間卡片 -->
+        <div class="selector-card" id="card-time">
+          <span class="selector-label">選擇時間</span>
+          <span class="selector-value placeholder" id="value-time">選擇時間</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- ======================================================================
+         頁面 3～6：底部功能狀態欄其他分頁
+         ====================================================================== -->
+    <section id="page-movies" class="page">
+      <header class="app-header"><h1>電影</h1></header>
+      <div class="placeholder-page-body">電影總覽頁面</div>
+    </section>
+
+    <section id="page-food" class="page">
+      <header class="app-header"><h1>購餐</h1></header>
+      <div class="placeholder-page-body">線上購餐頁面</div>
+    </section>
+
+    <section id="page-tickets" class="page">
+      <header class="app-header"><h1>票券</h1></header>
+      <div class="placeholder-page-body">我的票券頁面</div>
+    </section>
+
+    <section id="page-profile" class="page">
+      <header class="app-header"><h1>我的</h1></header>
+      <div class="placeholder-page-body">會員中心頁面</div>
+    </section>
+
+    <!-- ======================================================================
+         底部功能狀態欄（5 個分頁按鈕，選中顯示深色、未選中顯示淺色）
+         ====================================================================== -->
+    <nav class="bottom-nav" aria-label="底部功能狀態欄">
+      <button type="button" class="nav-item active" data-target="page-home" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"></path>
+        </svg>
+        <span>首頁</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-movies" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <line x1="7.5" y1="4" x2="7.5" y2="20"></line>
+          <line x1="16.5" y1="4" x2="16.5" y2="20"></line>
+          <line x1="3" y1="8" x2="7.5" y2="8"></line>
+          <line x1="3" y1="12" x2="7.5" y2="12"></line>
+          <line x1="3" y1="16" x2="7.5" y2="16"></line>
+          <line x1="16.5" y1="8" x2="21" y2="8"></line>
+          <line x1="16.5" y1="12" x2="21" y2="12"></line>
+          <line x1="16.5" y1="16" x2="21" y2="16"></line>
+        </svg>
+        <span>電影</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-food" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <path d="M6.5 10.5h11L16 20H8L6.5 10.5z"></path>
+          <path d="M7 10.5a2.8 2.8 0 0 1 2.4-2.8 3.2 3.2 0 0 1 5.2 0A2.8 2.8 0 0 1 17 10.5"></path>
+          <line x1="10" y1="10.5" x2="10.5" y2="20"></line>
+          <line x1="14" y1="10.5" x2="13.5" y2="20"></line>
+        </svg>
+        <span>購餐</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-tickets" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v2a1.5 1.5 0 0 0 0 3v2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-2a1.5 1.5 0 0 0 0-3v-2z"></path>
+        </svg>
+        <span>票券</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-profile" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8.5" r="3.8"></circle>
+          <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+        </svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ========================================================================
+       JavaScript 互動邏輯區（含詳細中文功能註解）
+       ======================================================================== -->
+  <script>
+    /**
+     * 功能一：頁面切換函式
+     * 作用：控制顯示首頁、訂票頁或其他導覽分頁，並同步設定底部功能狀態欄的深淺色高亮；
+     *       切換頁面時順便收起影院下拉選單，避免殘留展開狀態。
+     * @param {string} pageId - 要顯示的頁面 ID
+     */
+    function goToPage(pageId) {
+      closeCinemaDropdown();
+
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+
+      const targetPage = document.getElementById(pageId);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
+
+      const navTargetId = (pageId === 'page-booking') ? 'page-home' : pageId;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === navTargetId);
+      });
+    }
+
+    /**
+     * 功能二：底部功能狀態欄點擊切換
+     * @param {HTMLElement} buttonEl - 被點擊的底部按鈕
+     */
+    function switchTab(buttonEl) {
+      goToPage(buttonEl.dataset.target);
+    }
+
+    /**
+     * 功能三：跑馬燈輪播控制器（自動輪播 + 點左半上一張 / 點右半下一張）
+     * @param {string} containerId - 輪播外框元素 ID
+     * @param {number} intervalMs - 無操作時自動切換的間隔毫秒數
+     */
+    function createCarousel(containerId, intervalMs = 3500) {
+      const container = document.getElementById(containerId);
+      const track = container.querySelector('.carousel-track');
+      const slides = container.querySelectorAll('.carousel-slide');
+      const dots = container.querySelectorAll('.dot');
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let autoPlayTimer = null;
+
+      function updateView() {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentIndex);
+        });
+      }
+
+      function next() {
+        currentIndex = (currentIndex + 1) % totalSlides;
+        updateView();
+        resetAutoPlay();
+      }
+
+      function prev() {
+        currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+        updateView();
+        resetAutoPlay();
+      }
+
+      function resetAutoPlay() {
+        if (autoPlayTimer) clearInterval(autoPlayTimer);
+        autoPlayTimer = setInterval(() => {
+          currentIndex = (currentIndex + 1) % totalSlides;
+          updateView();
+        }, intervalMs);
+      }
+
+      resetAutoPlay();
+      return { next, prev };
+    }
+
+    const hotCarousel = createCarousel('carousel-hot', 3500);
+    const eventCarousel = createCarousel('carousel-event', 4200);
+
+    /**
+     * 功能四：選擇影院下拉選單、選中文字顏色（#533E6C）切換與「記住上次選擇影院」
+     */
+    const CINEMA_STORAGE_KEY = 'ambassador_last_cinema';
+    const DEFAULT_CINEMA = '台北長春國賓影城';
+
+    const CINEMA_LIST = [
+      '國賓大戲院',
+      '台北長春國賓影城',
+      '林口昕境國賓影城',
+      '新莊晶冠國賓影城',
+      '淡水禮萊國賓影城',
+      '八德置地國賓影城',
+      '高雄義大國賓影城',
+      '高雄SKM Park國賓影城'
+    ];
+
+    let selectedCinema = localStorage.getItem(CINEMA_STORAGE_KEY) || DEFAULT_CINEMA;
+
+    if (!CINEMA_LIST.includes(selectedCinema)) {
+      selectedCinema = DEFAULT_CINEMA;
+    }
+
+    const cinemaDropdownEl = document.getElementById('cinema-dropdown');
+    const cinemaListEl = document.getElementById('cinema-list');
+    const cinemaValueEl = document.getElementById('value-cinema');
+
+    function renderCinemaOptions() {
+      cinemaListEl.innerHTML = '';
+
+      CINEMA_LIST.forEach(cinemaName => {
+        const li = document.createElement('li');
+        li.className = 'cinema-option';
+        li.textContent = cinemaName;
+
+        if (cinemaName === selectedCinema) {
+          li.classList.add('selected');
+        }
+
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectCinema(cinemaName);
+        });
+
+        cinemaListEl.appendChild(li);
+      });
+    }
+
+    function selectCinema(cinemaName) {
+      selectedCinema = cinemaName;
+
+      try {
+        localStorage.setItem(CINEMA_STORAGE_KEY, selectedCinema);
+      } catch (err) {
+        // 忽略受限儲存環境錯誤
+      }
+
+      cinemaValueEl.textContent = selectedCinema;
+      cinemaValueEl.classList.remove('placeholder');
+
+      renderCinemaOptions();
+      closeCinemaDropdown();
+    }
+
+    function toggleCinemaDropdown(event) {
+      event.stopPropagation();
+      cinemaDropdownEl.classList.toggle('open');
+    }
+
+    function closeCinemaDropdown() {
+      cinemaDropdownEl.classList.remove('open');
+    }
+
+    document.addEventListener('click', (event) => {
+      const clickedInsideGroup = event.target.closest('#cinema-group');
+      if (!clickedInsideGroup) {
+        closeCinemaDropdown();
+      }
+    });
+
+    cinemaValueEl.textContent = selectedCinema;
+    renderCinemaOptions();
+  </script>
+</body>
+</html>
