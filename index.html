@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>國賓看電影 App 互動原型 - 色票與選中文字修正版</title>
-  <!-- 引入 Noto Sans TC，確保跨平台字體一致 -->
+  <title>國賓看電影 App 互動原型</title>
+  <!-- 引入 Noto Sans TC，讓跨裝置字體呈現一致 -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <style>
     /* ==========================================================================
-       1. 全域設計變數（依最新指定色票修正，並讓已選擇文字顏色與頂部深紫標題欄相同）
+       1. 全域設計變數（一般文字 #2D1B42 / 已選擇的選項文字 #533E6C）
        ========================================================================== */
     :root {
       --phone-width: 393px;          /* iPhone 16 畫布寬度 */
       --phone-height: 852px;         /* iPhone 16 畫布高度 */
-      --color-header-bg: #533E6C;    /* 頂部深紫標題欄背景色（同時用於已選擇的選項文字顏色） */
-      --color-ink: #2D1B42;          /* 深紫羅蘭文字與卡片細邊框色 */
+      --color-header-bg: #533E6C;    /* 頂部深紫標題欄背景色 & 已選擇的選項文字顏色 */
+      --color-ink: #2D1B42;          /* 一般文字顏色與卡片框線色 */
       --color-yellow: #F6B900;       /* 首頁訂票黃色圓形按鈕色 */
       --color-gray-card: #E0E0E0;    /* 焦點活動淺灰大框底色 */
       --color-placeholder: #868E9B;  /* 尚未選擇時的淺灰提示文字色 */
@@ -60,7 +60,7 @@
     }
 
     /* ==========================================================================
-       3. 頁面切換容器（首頁 / 訂票頁 / 其他導覽分頁）
+       3. 頁面切換容器（首頁 / 訂票頁 / 其他分頁）
        ========================================================================== */
     .page {
       display: none;
@@ -131,6 +131,7 @@
       display: none;
     }
 
+    /* 上方「訂票」圓角膠囊長框 */
     .booking-entry-card {
       width: calc(100% - 10px);
       align-self: center;
@@ -153,6 +154,7 @@
       letter-spacing: 4px;
     }
 
+    /* 右側亮黃色圓形右箭頭按鈕（點擊跳轉至訂票頁） */
     .yellow-arrow-btn {
       width: 40px;
       height: 40px;
@@ -174,6 +176,7 @@
       transform: scale(0.92);
     }
 
+    /* 區塊小標題（「近期熱門」、「焦點活動」） */
     .section-title {
       font-size: 16px;
       font-weight: 700;
@@ -251,6 +254,7 @@
       opacity: 0.75;
     }
 
+    /* 左右半邊隱形點擊感應區 */
     .tap-zone {
       position: absolute;
       top: 0;
@@ -268,6 +272,7 @@
       right: 0;
     }
 
+    /* 右下角小圓點頁碼指示器 */
     .carousel-dots {
       position: absolute;
       bottom: 14px;
@@ -293,7 +298,7 @@
     }
 
     /* ==========================================================================
-       7. 訂票頁面內容區塊與「選擇影院」下拉選單
+       7-1. 訂票頁面卡片與「選擇影院」下拉選單
        ========================================================================== */
     .booking-content {
       flex: 1;
@@ -309,20 +314,21 @@
       width: 100%;
     }
 
-    /* 單一選項圓角大框（2px 深紫框線、高 84px、圓角 26px） */
+    /* 選項圓角大框（2px 深紫框線、高 84px、圓角 26px） */
     .selector-card {
       width: 100%;
       height: 84px;
       border: 2px solid var(--color-ink);
       border-radius: 26px;
       background-color: #FFFFFF;
-      padding: 0 32px;
+      padding: 0 28px 0 32px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
       position: relative;
       z-index: 5;
+      gap: 12px;
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
@@ -331,6 +337,7 @@
       transform: scale(0.992);
     }
 
+    /* 一般文字顏色：#2D1B42 */
     .selector-label {
       font-size: 16px;
       font-weight: 700;
@@ -339,22 +346,31 @@
       flex-shrink: 0;
     }
 
-    /* 已選擇的選項文字顏色：與頂部深紫標題欄背景色（--color-header-bg: #533E6C）相同 */
+    /* 已選擇的選項文字顏色：#533E6C（支援超過 8 字自動排成兩排） */
     .selector-value {
       font-size: 16px;
       font-weight: 700;
       color: var(--color-header-bg);
       letter-spacing: 0.3px;
       text-align: right;
+      line-height: 1.35;
+      white-space: pre-line; /* 讓 JS 產生的 \n 換行符排成兩排 */
+      word-break: break-word;
     }
 
-    /* 尚未選擇時的提示文字顏色：使用 --color-placeholder (#868E9B) */
+    .selector-value.two-line {
+      font-size: 15.5px;
+      line-height: 1.32;
+    }
+
+    /* 尚未選擇時的淺灰提示文字 */
     .selector-value.placeholder {
       font-weight: 500;
       color: var(--color-placeholder);
+      white-space: nowrap;
     }
 
-    /* 下拉影院選單外框 */
+    /* 影院下拉選單外框 */
     .cinema-dropdown {
       display: none;
       position: absolute;
@@ -394,8 +410,8 @@
       gap: 18px;
     }
 
-    /* 未選中影院：顯示淺灰色 */
-    .cinema-option {
+    /* 未選中選項：淺灰色 */
+    .option-item {
       font-size: 16px;
       font-weight: 700;
       color: var(--color-unselected);
@@ -405,17 +421,154 @@
       transition: color 0.15s ease, transform 0.1s ease;
     }
 
-    .cinema-option:hover {
+    .option-item:hover {
       color: #8E899B;
     }
 
-    .cinema-option:active {
+    .option-item:active {
       transform: translateX(3px);
     }
 
-    /* 被選擇的影院：文字顏色與頂部深紫標題欄背景色相同（#533E6C） */
-    .cinema-option.selected {
+    /* 已選擇的選項文字顏色：#533E6C */
+    .option-item.selected {
       color: var(--color-header-bg);
+    }
+
+    /* ==========================================================================
+       7-2. 「選擇電影」下拉選單（搜尋框＋16部電影滑動清單＋右側滑動進度條）
+       ========================================================================== */
+    .movie-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      height: 418px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 22px 18px 22px 26px;
+      z-index: 15;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+      flex-direction: column;
+    }
+
+    .movie-dropdown.open {
+      display: flex;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    /* 搜尋輸入框外框 */
+    .movie-search-box {
+      width: 100%;
+      height: 44px;
+      border: 1.2px solid var(--color-ink);
+      border-radius: 22px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #FFFFFF;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .movie-search-box svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--color-ink);
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    /* 搜尋輸入框文字顏色：一般文字顏色 #2D1B42 */
+    .movie-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-ink);
+      background: transparent;
+    }
+
+    .movie-search-input::placeholder {
+      color: var(--color-placeholder);
+      font-weight: 500;
+    }
+
+    /* 清除搜尋關鍵字按鈕 */
+    .search-clear-btn {
+      display: none;
+      background: #E6E3EC;
+      color: var(--color-ink);
+      border: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    /* 清單與右側淺色滑動進度條容器 */
+    .movie-list-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* 可上下滑動的電影列表 */
+    .movie-list {
+      flex: 1;
+      list-style: none;
+      overflow-y: auto;
+      padding-left: 12px;
+      padding-right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+
+    .movie-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .movie-empty-tip {
+      font-size: 15px;
+      color: var(--color-placeholder);
+      padding: 20px 0;
+    }
+
+    /* 右側淺色滑動進度條軌道與滑塊 */
+    .custom-scrollbar-track {
+      width: 3px;
+      height: 100%;
+      background-color: #EFECEF;
+      border-radius: 99px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .custom-scrollbar-thumb {
+      width: 3px;
+      height: 64px;
+      background-color: #A8A4B0;
+      border-radius: 99px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: top 0.06s linear;
     }
 
     /* ==========================================================================
@@ -432,7 +585,7 @@
     }
 
     /* ==========================================================================
-       9. 底部功能狀態欄（5 個分頁按鈕，選中顯示深色、未選中顯示淺色）
+       9. 底部功能狀態欄（5 個分頁按鈕，選中深色、未選中淺色）
        ========================================================================== */
     .bottom-nav {
       height: 78px;
@@ -475,7 +628,6 @@
       letter-spacing: 0.5px;
     }
 
-    /* 被選擇的分頁呈現深色（與頂部深紫標題欄背景色 #533E6C 一致） */
     .nav-item.active {
       color: var(--color-header-bg);
     }
@@ -568,7 +720,7 @@
     </section>
 
     <!-- ======================================================================
-         頁面 2：訂票頁（含「選擇影院」下拉選單與上次選擇記憶）
+         頁面 2：訂票頁（含「選擇影院」與「選擇電影」雙互動下拉選單）
          ====================================================================== -->
     <section id="page-booking" class="page">
       <header class="app-header">
@@ -586,24 +738,57 @@
       </header>
 
       <main class="booking-content" id="booking-content">
-        <!-- 1. 選擇影院群組（卡片 + 展開下拉選單） -->
+        <!-- 1. 選擇影院群組 -->
         <div class="selector-group" id="cinema-group">
           <div class="selector-card" id="card-cinema" onclick="toggleCinemaDropdown(event)">
             <span class="selector-label">選擇影院</span>
-            <!-- 右側顯示目前選中影院，初始化時由 JS 帶入上次選擇或預設「台北長春國賓影城」 -->
             <span class="selector-value" id="value-cinema">台北長春國賓影城</span>
           </div>
 
-          <!-- 展開的影院下拉選單（選項由 JS 依 CINEMA_LIST 自動渲染） -->
           <div class="cinema-dropdown" id="cinema-dropdown">
             <ul class="cinema-list" id="cinema-list"></ul>
           </div>
         </div>
 
-        <!-- 2. 選擇電影卡片 -->
-        <div class="selector-card" id="card-movie">
-          <span class="selector-label">選擇電影</span>
-          <span class="selector-value placeholder" id="value-movie">選擇電影</span>
+        <!-- 2. 選擇電影群組 -->
+        <div class="selector-group" id="movie-group">
+          <div class="selector-card" id="card-movie" onclick="toggleMovieDropdown(event)">
+            <span class="selector-label">選擇電影</span>
+            <span class="selector-value placeholder" id="value-movie">選擇電影</span>
+          </div>
+
+          <div class="movie-dropdown" id="movie-dropdown" onclick="event.stopPropagation()">
+            <div class="movie-search-box">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              </svg>
+              <!-- 使用原生 <input>：在 iPhone 實機點擊可跳出系統預設鍵盤，點擊空白處呼叫 blur() 收合 -->
+              <input
+                type="text"
+                class="movie-search-input"
+                id="movie-search-input"
+                placeholder="輸入電影名稱"
+                enterkeyhint="search"
+                autocomplete="off"
+                oninput="handleMovieSearch()"
+              />
+              <button
+                type="button"
+                class="search-clear-btn"
+                id="search-clear-btn"
+                title="清除搜尋文字"
+                onclick="clearMovieSearch()"
+              >✕</button>
+            </div>
+
+            <div class="movie-list-wrapper">
+              <ul class="movie-list" id="movie-list" onscroll="updateMovieScrollbar()"></ul>
+              <div class="custom-scrollbar-track" id="movie-scroll-track">
+                <div class="custom-scrollbar-thumb" id="movie-scroll-thumb"></div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 3. 選擇時間卡片 -->
@@ -638,7 +823,7 @@
     </section>
 
     <!-- ======================================================================
-         底部功能狀態欄（5 個分頁按鈕，選中顯示深色、未選中顯示淺色）
+         底部功能狀態欄（5 個分頁按鈕，選中深色、未選中淺色）
          ====================================================================== -->
     <nav class="bottom-nav" aria-label="底部功能狀態欄">
       <button type="button" class="nav-item active" data-target="page-home" onclick="switchTab(this)">
@@ -698,12 +883,11 @@
   <script>
     /**
      * 功能一：頁面切換函式
-     * 作用：控制顯示首頁、訂票頁或其他導覽分頁，並同步設定底部功能狀態欄的深淺色高亮；
-     *       切換頁面時順便收起影院下拉選單，避免殘留展開狀態。
-     * @param {string} pageId - 要顯示的頁面 ID
+     * 作用：顯示指定頁面、收起下拉選單與輸入框焦點，並同步底部導覽列深淺色狀態
      */
     function goToPage(pageId) {
-      closeCinemaDropdown();
+      closeAllDropdowns();
+      if (movieSearchInputEl) movieSearchInputEl.blur();
 
       document.querySelectorAll('.page').forEach(page => {
         page.classList.remove('active');
@@ -721,8 +905,7 @@
     }
 
     /**
-     * 功能二：底部功能狀態欄點擊切換
-     * @param {HTMLElement} buttonEl - 被點擊的底部按鈕
+     * 功能二：底部導覽列切換
      */
     function switchTab(buttonEl) {
       goToPage(buttonEl.dataset.target);
@@ -730,8 +913,6 @@
 
     /**
      * 功能三：跑馬燈輪播控制器（自動輪播 + 點左半上一張 / 點右半下一張）
-     * @param {string} containerId - 輪播外框元素 ID
-     * @param {number} intervalMs - 無操作時自動切換的間隔毫秒數
      */
     function createCarousel(containerId, intervalMs = 3500) {
       const container = document.getElementById(containerId);
@@ -777,7 +958,7 @@
     const eventCarousel = createCarousel('carousel-event', 4200);
 
     /**
-     * 功能四：選擇影院下拉選單、選中文字顏色（#533E6C）切換與「記住上次選擇影院」
+     * 功能四：選擇影院下拉選單與「記住上次選擇影院」
      */
     const CINEMA_STORAGE_KEY = 'ambassador_last_cinema';
     const DEFAULT_CINEMA = '台北長春國賓影城';
@@ -794,7 +975,6 @@
     ];
 
     let selectedCinema = localStorage.getItem(CINEMA_STORAGE_KEY) || DEFAULT_CINEMA;
-
     if (!CINEMA_LIST.includes(selectedCinema)) {
       selectedCinema = DEFAULT_CINEMA;
     }
@@ -805,43 +985,35 @@
 
     function renderCinemaOptions() {
       cinemaListEl.innerHTML = '';
-
       CINEMA_LIST.forEach(cinemaName => {
         const li = document.createElement('li');
-        li.className = 'cinema-option';
+        li.className = 'option-item';
         li.textContent = cinemaName;
-
         if (cinemaName === selectedCinema) {
           li.classList.add('selected');
         }
-
         li.addEventListener('click', (e) => {
           e.stopPropagation();
           selectCinema(cinemaName);
         });
-
         cinemaListEl.appendChild(li);
       });
     }
 
     function selectCinema(cinemaName) {
       selectedCinema = cinemaName;
-
       try {
         localStorage.setItem(CINEMA_STORAGE_KEY, selectedCinema);
-      } catch (err) {
-        // 忽略受限儲存環境錯誤
-      }
-
+      } catch (err) {}
       cinemaValueEl.textContent = selectedCinema;
       cinemaValueEl.classList.remove('placeholder');
-
       renderCinemaOptions();
       closeCinemaDropdown();
     }
 
     function toggleCinemaDropdown(event) {
       event.stopPropagation();
+      closeMovieDropdown();
       cinemaDropdownEl.classList.toggle('open');
     }
 
@@ -849,15 +1021,229 @@
       cinemaDropdownEl.classList.remove('open');
     }
 
+    cinemaValueEl.textContent = selectedCinema;
+    renderCinemaOptions();
+
+    /**
+     * 功能五：選擇電影下拉選單（16 部電影、嚴格首字注音ㄅ-ㄦ排序、斷句順且每行接近 8 字、搜尋與滑動進度條）
+     */
+    const MOVIE_LIST = [
+      '破墓',
+      '排球少年！！垃圾場的決戰',
+      '排球少年！！VS 小巨人',
+      '名偵探柯南：100萬美元的五稜星',
+      '芙莉歐莎：瘋狂麥斯傳奇篇章',
+      '腦筋急轉彎 2',
+      '哥吉拉與金剛：新帝國',
+      '鬼滅之刃：無限城篇',
+      '鬼才之道',
+      '角頭－大橋頭',
+      '猩球崛起：王國誕生',
+      '周處除三害',
+      '沙丘：第二部',
+      '死侍與金鋼狼',
+      '異形：羅穆路斯',
+      '荒野機器人'
+    ];
+
+    // 明確對照首字注音順序，確保在各作業系統與瀏覽器皆依注音 ㄅ-ㄦ 排序
+    const ZHUYIN_ORDER = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
+    const FIRST_CHAR_ZHUYIN = {
+      '破': 'ㄆ',
+      '排': 'ㄆ',
+      '名': 'ㄇ',
+      '芙': 'ㄈ',
+      '腦': 'ㄋ',
+      '哥': 'ㄍ',
+      '鬼': 'ㄍ',
+      '荒': 'ㄏ',
+      '角': 'ㄐ',
+      '猩': 'ㄒ',
+      '周': 'ㄓ',
+      '沙': 'ㄕ',
+      '死': 'ㄙ',
+      '異': 'ㄧ'
+    };
+
+    const SORTED_MOVIE_LIST = [...MOVIE_LIST].sort((a, b) => {
+      const zA = FIRST_CHAR_ZHUYIN[a[0]] || '';
+      const zB = FIRST_CHAR_ZHUYIN[b[0]] || '';
+      const idxA = ZHUYIN_ORDER.indexOf(zA);
+      const idxB = ZHUYIN_ORDER.indexOf(zB);
+      if (idxA !== -1 && idxB !== -1 && idxA !== idxB) {
+        return idxA - idxB;
+      }
+      return a.localeCompare(b, 'zh-Hant-TW');
+    });
+
+    let selectedMovie = null;
+
+    const movieDropdownEl = document.getElementById('movie-dropdown');
+    const movieListEl = document.getElementById('movie-list');
+    const movieValueEl = document.getElementById('value-movie');
+    const movieSearchInputEl = document.getElementById('movie-search-input');
+    const searchClearBtnEl = document.getElementById('search-clear-btn');
+    const movieScrollTrackEl = document.getElementById('movie-scroll-track');
+    const movieScrollThumbEl = document.getElementById('movie-scroll-thumb');
+
+    // 電影名稱超過 8 個字時，優先在自然斷句點換行，讓每行盡量接近 8 個字且斷句順暢
+    function formatMovieCardDisplay(title) {
+      const chars = [...title];
+      if (chars.length <= 8) {
+        return { text: title, isTwoLine: false };
+      }
+
+      const naturalBreaks = [];
+      for (let i = 1; i < chars.length; i++) {
+        const prev = chars[i - 1];
+        const curr = chars[i];
+        if ((['：', '－', '！', '、'].includes(prev) && curr !== '！') || curr === ' ') {
+          naturalBreaks.push(i);
+        }
+      }
+
+      let bestSplit = -1;
+
+      if (naturalBreaks.length > 0) {
+        bestSplit = naturalBreaks.reduce((best, idx) => {
+          const score = Math.abs(idx - 8) + Math.abs((chars.length - idx) - 8);
+          const bestScore = Math.abs(best - 8) + Math.abs((chars.length - best) - 8);
+          return score < bestScore ? idx : best;
+        }, naturalBreaks[0]);
+      } else {
+        bestSplit = chars.length <= 16 ? Math.min(8, Math.ceil(chars.length / 2)) : Math.ceil(chars.length / 2);
+      }
+
+      const line1 = chars.slice(0, bestSplit).join('').trim();
+      const line2 = chars.slice(bestSplit).join('').trim();
+
+      return {
+        text: `${line1}\n${line2}`,
+        isTwoLine: true
+      };
+    }
+
+    function renderMovieOptions(keyword = '') {
+      movieListEl.innerHTML = '';
+      const trimmedKeyword = keyword.trim().toLowerCase();
+
+      const filteredMovies = SORTED_MOVIE_LIST.filter(title =>
+        title.toLowerCase().includes(trimmedKeyword)
+      );
+
+      if (filteredMovies.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'movie-empty-tip';
+        emptyLi.textContent = '找不到符合的電影名稱';
+        movieListEl.appendChild(emptyLi);
+      } else {
+        filteredMovies.forEach(movieTitle => {
+          const li = document.createElement('li');
+          li.className = 'option-item';
+          li.textContent = movieTitle;
+
+          if (movieTitle === selectedMovie) {
+            li.classList.add('selected');
+          }
+
+          li.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectMovie(movieTitle);
+          });
+
+          movieListEl.appendChild(li);
+        });
+      }
+
+      requestAnimationFrame(updateMovieScrollbar);
+    }
+
+    function selectMovie(movieTitle) {
+      selectedMovie = movieTitle;
+
+      const formatted = formatMovieCardDisplay(selectedMovie);
+      movieValueEl.textContent = formatted.text;
+      movieValueEl.classList.remove('placeholder');
+      movieValueEl.classList.toggle('two-line', formatted.isTwoLine);
+
+      renderMovieOptions(movieSearchInputEl.value);
+      closeMovieDropdown();
+      movieSearchInputEl.blur();
+    }
+
+    function handleMovieSearch() {
+      const keyword = movieSearchInputEl.value;
+      searchClearBtnEl.classList.toggle('visible', keyword.length > 0);
+      movieListEl.scrollTop = 0;
+      renderMovieOptions(keyword);
+    }
+
+    function clearMovieSearch() {
+      movieSearchInputEl.value = '';
+      searchClearBtnEl.classList.remove('visible');
+      movieListEl.scrollTop = 0;
+      renderMovieOptions('');
+      movieSearchInputEl.focus();
+    }
+
+    function updateMovieScrollbar() {
+      const scrollHeight = movieListEl.scrollHeight;
+      const clientHeight = movieListEl.clientHeight;
+      const scrollTop = movieListEl.scrollTop;
+      const trackHeight = movieScrollTrackEl.clientHeight;
+
+      if (scrollHeight <= clientHeight || trackHeight === 0) {
+        movieScrollThumbEl.style.opacity = '0';
+        return;
+      }
+
+      movieScrollThumbEl.style.opacity = '1';
+      const thumbHeight = Math.max(36, (clientHeight / scrollHeight) * trackHeight);
+      const maxScrollTop = scrollHeight - clientHeight;
+      const maxThumbTop = trackHeight - thumbHeight;
+      const thumbTop = (scrollTop / maxScrollTop) * maxThumbTop;
+
+      movieScrollThumbEl.style.height = `${thumbHeight}px`;
+      movieScrollThumbEl.style.top = `${thumbTop}px`;
+    }
+
+    function toggleMovieDropdown(event) {
+      event.stopPropagation();
+      closeCinemaDropdown();
+      const willOpen = !movieDropdownEl.classList.contains('open');
+      movieDropdownEl.classList.toggle('open', willOpen);
+
+      if (willOpen) {
+        renderMovieOptions(movieSearchInputEl.value);
+      } else {
+        movieSearchInputEl.blur();
+      }
+    }
+
+    function closeMovieDropdown() {
+      movieDropdownEl.classList.remove('open');
+    }
+
+    function closeAllDropdowns() {
+      closeCinemaDropdown();
+      closeMovieDropdown();
+    }
+
+    // 點擊選單以外的空白處時，隱藏下拉選單並讓搜尋輸入框失去焦點（收合裝置鍵盤）
     document.addEventListener('click', (event) => {
-      const clickedInsideGroup = event.target.closest('#cinema-group');
-      if (!clickedInsideGroup) {
+      if (!event.target.closest('#cinema-group')) {
         closeCinemaDropdown();
+      }
+      if (!event.target.closest('#movie-group')) {
+        closeMovieDropdown();
+      }
+      if (!event.target.closest('#movie-search-input')) {
+        movieSearchInputEl.blur();
       }
     });
 
-    cinemaValueEl.textContent = selectedCinema;
-    renderCinemaOptions();
+    // 初始化渲染 16 部電影
+    renderMovieOptions();
   </script>
 </body>
 </html>
