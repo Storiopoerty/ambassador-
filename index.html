@@ -1,0 +1,3168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國賓看電影 App 互動原型</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. 全域設計變數（色彩、尺寸與字型設定）
+          - --color-header-bg: 頂部深紫標題欄背景色 & 已選取項目文字色
+          - --color-ink: 一般主要文字與邊框深紫色
+          - --color-yellow: 黃色圓形按鈕主色（訂票入口 / 步驟下一步 / 票數加減圈）
+          - --color-placeholder: 未選擇時的淺灰提示字色
+       ========================================================================== */
+    :root {
+      --phone-width: 393px;          /* iPhone 16 畫布寬度 */
+      --phone-height: 852px;         /* iPhone 16 畫布高度 */
+      --color-header-bg: #533E6C;    /* 頂部深紫標題欄背景色 & 已選擇的選項文字顏色 */
+      --color-ink: #2D1B42;          /* 一般文字顏色與卡片框線色 */
+      --color-yellow: #F6B900;       /* 首頁訂票黃色圓形按鈕色 */
+      --color-gray-card: #E0E0E0;    /* 焦點活動淺灰大框底色 */
+      --color-placeholder: #868E9B;  /* 尚未選擇時的淺灰提示文字色 */
+      --color-nav-bg: #EDEAF1;       /* 底部功能狀態欄淺紫灰底色 */
+      --color-nav-inactive: #A8A3B3; /* 底部功能欄未選中圖示與文字淺灰色 */
+      --color-unselected: #B6B2BE;   /* 下拉選單未選中選項淺灰色 */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #26232C;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* ==========================================================================
+       2. 手機外框容器（嚴格鎖定 393 × 852 px）
+       ========================================================================== */
+    .phone-frame {
+      width: var(--phone-width);
+      height: var(--phone-height);
+      background-color: #FFFFFF;
+      border: 1.5px solid #1C1C1C;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==========================================================================
+       3. 頁面切換容器
+          - 預設 .page 為隱藏（display: none），加上 .active 後顯示並佔滿底部導覽列以上高度
+       ========================================================================== */
+    .page {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      height: calc(100% - 78px);
+      background-color: #FFFFFF;
+      position: relative;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       4. 頂部深紫色標題欄
+          - 固定高度 110px，上方留出 50px 模擬手機狀態列/瀏海安全區，內含標題或返回按鈕
+       ========================================================================== */
+    .app-header {
+      background-color: var(--color-header-bg);
+      height: 110px;
+      padding: 50px 28px 16px 28px;
+      display: flex;
+      align-items: center;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      border-bottom: 1px solid #2A1F38;
+      z-index: 20;
+    }
+
+    .app-header h1 {
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      padding: 4px 8px 4px 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .back-btn:active {
+      opacity: 0.65;
+    }
+
+    /* ==========================================================================
+       5. 首頁內容區塊
+       ========================================================================== */
+    .home-content {
+      flex: 1;
+      padding: 36px 35px 18px 35px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .home-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .booking-entry-card {
+      width: calc(100% - 10px);
+      align-self: center;
+      height: 60px;
+      border: 1.5px solid var(--color-ink);
+      border-radius: 30px;
+      background-color: #FFFFFF;
+      padding: 0 44px 0 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .booking-entry-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 4px;
+    }
+
+    .yellow-arrow-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .yellow-arrow-btn:hover {
+      filter: brightness(0.96);
+    }
+
+    .yellow-arrow-btn:active {
+      transform: scale(0.92);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: 12px;
+      padding-left: 1px;
+    }
+
+    /* ==========================================================================
+       6. 跑馬燈輪播大框
+          - 用 .carousel-track 水平排列多張 .carousel-slide，靠 translateX 切換
+          - 左右兩側 .tap-zone 負責點擊切上一張／下一張，右下 .carousel-dots 顯示目前頁數
+       ========================================================================== */
+    .carousel-box {
+      width: 100%;
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .carousel-box.hot-movies {
+      height: 220px;
+      border: 1.5px solid var(--color-ink);
+      background-color: #FFFFFF;
+      margin-bottom: 24px;
+    }
+
+    .carousel-box.events {
+      height: 222px;
+      background-color: var(--color-gray-card);
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .carousel-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .carousel-slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hot-movies .carousel-slide.slide-clean {
+      background-color: #FFFFFF;
+      color: var(--color-ink);
+    }
+
+    .events .carousel-slide.slide-clean {
+      background-color: var(--color-gray-card);
+      color: var(--color-ink);
+    }
+
+    .carousel-slide.slide-tinted-1 {
+      background: linear-gradient(135deg, #533E6C 0%, #86739C 100%);
+      color: #FFFFFF;
+    }
+
+    .carousel-slide.slide-tinted-2 {
+      background: linear-gradient(135deg, #2D1B42 0%, #6A5D7D 100%);
+      color: #FFFFFF;
+    }
+
+    .slide-caption {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .tap-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      z-index: 3;
+      cursor: pointer;
+    }
+
+    .tap-zone.left {
+      left: 0;
+    }
+
+    .tap-zone.right {
+      right: 0;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 14px;
+      right: 18px;
+      z-index: 2;
+      display: flex;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .carousel-dots .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: rgba(45, 27, 66, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .carousel-dots .dot.active {
+      width: 14px;
+      border-radius: 99px;
+      background-color: var(--color-ink);
+    }
+
+    /* ==========================================================================
+       7-1. 訂票頁面卡片與「選擇影院」下拉選單
+       ========================================================================== */
+    .booking-content {
+      flex: 1;
+      padding: 36px 17px 24px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .selector-group {
+      position: relative;
+      width: 100%;
+    }
+
+    .selector-card {
+      width: 100%;
+      height: 84px;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      background-color: #FFFFFF;
+      padding: 0 28px 0 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 5;
+      gap: 12px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .selector-card:active {
+      background-color: #F7F5FA;
+      transform: scale(0.992);
+    }
+
+    .selector-card.disabled {
+      border-color: #6E627D;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .selector-card.disabled .selector-label {
+      color: #6E627D;
+    }
+
+    .selector-card.disabled .selector-value.placeholder {
+      color: #9DA4B0;
+    }
+
+    .selector-label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .selector-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-header-bg);
+      letter-spacing: 0.3px;
+      text-align: right;
+      line-height: 1.35;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .selector-value.two-line {
+      font-size: 15.5px;
+      line-height: 1.32;
+    }
+
+    .selector-value.placeholder {
+      font-weight: 500;
+      color: var(--color-placeholder);
+      white-space: nowrap;
+    }
+
+    .cinema-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 24px 28px 24px 32px;
+      z-index: 15;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+      max-height: 410px;
+      overflow-y: auto;
+    }
+
+    .cinema-dropdown.open {
+      display: block;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    @keyframes dropdownFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cinema-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .option-item {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-unselected);
+      line-height: 1.4;
+      cursor: pointer;
+      padding: 2px 0;
+      transition: color 0.15s ease, transform 0.1s ease;
+    }
+
+    .option-item:hover {
+      color: #8E899B;
+    }
+
+    .option-item:active {
+      transform: translateX(3px);
+    }
+
+    .option-item.selected {
+      color: var(--color-header-bg);
+    }
+
+    /* ==========================================================================
+       7-2. 「選擇電影」下拉選單
+       ========================================================================== */
+    .movie-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      height: 418px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 22px 18px 22px 26px;
+      z-index: 15;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+      flex-direction: column;
+    }
+
+    .movie-dropdown.open {
+      display: flex;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    .movie-search-box {
+      width: 100%;
+      height: 44px;
+      border: 1.2px solid var(--color-ink);
+      border-radius: 22px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #FFFFFF;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .movie-search-box svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--color-ink);
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    .movie-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-ink);
+      background: transparent;
+    }
+
+    .movie-search-input::placeholder {
+      color: var(--color-placeholder);
+      font-weight: 500;
+    }
+
+    .search-clear-btn {
+      display: none;
+      background: #E6E3EC;
+      color: var(--color-ink);
+      border: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .search-clear-btn.visible {
+      display: flex;
+    }
+
+    .movie-list-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .movie-list {
+      flex: 1;
+      list-style: none;
+      overflow-y: auto;
+      padding-left: 12px;
+      padding-right: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+
+    .movie-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .movie-empty-tip {
+      font-size: 15px;
+      color: var(--color-placeholder);
+      padding: 20px 0;
+    }
+
+    .custom-scrollbar-track {
+      width: 3px;
+      height: 100%;
+      background-color: #EFECEF;
+      border-radius: 99px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .custom-scrollbar-thumb {
+      width: 3px;
+      height: 64px;
+      background-color: #A8A4B0;
+      border-radius: 99px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: top 0.06s linear;
+    }
+
+    /* ==========================================================================
+       7-3. 「選擇時間」下拉選單
+       ========================================================================== */
+    .time-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      height: 320px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 20px 18px 20px 26px;
+      z-index: 15;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+      flex-direction: column;
+    }
+
+    .time-dropdown.open {
+      display: flex;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    .time-dropdown-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-left: 4px;
+      flex-shrink: 0;
+    }
+
+    .time-dropdown-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.5px;
+    }
+
+    .time-back-btn {
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      cursor: pointer;
+      padding: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .time-back-btn:active {
+      opacity: 0.6;
+    }
+
+    .time-list-wrapper {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .time-pill-list {
+      flex: 1;
+      list-style: none;
+      overflow-y: auto;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scrollbar-width: none;
+    }
+
+    .time-pill-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .time-pill-item {
+      width: 100%;
+      min-height: 62px;
+      border: 1.2px solid var(--color-ink);
+      border-radius: 31px;
+      background-color: #FFFFFF;
+      padding: 0 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .time-pill-item:active {
+      transform: scale(0.99);
+    }
+
+    .time-pill-item.selected {
+      background-color: #EDEAF1;
+      color: var(--color-header-bg);
+    }
+
+    .booking-next-btn {
+      display: none;
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.14);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .booking-next-btn.visible {
+      display: flex;
+      animation: nextBtnPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .booking-next-btn:hover {
+      filter: brightness(0.97);
+    }
+
+    .booking-next-btn:active {
+      transform: scale(0.93);
+    }
+
+    @keyframes nextBtnPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.82);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* ==========================================================================
+       7-4. 訂票第二步：票種選擇頁面（一般票種 / 特殊票種）
+          - 上半部顯示電影海報、片名、上映日期、片長與標籤
+          - 中間切換一般/特殊票種卡片與 +/- 數量計數器
+          - 下方顯示總金額、張數、可展開的「詳情」明細面板與前往劃位按鈕
+       ========================================================================== */
+    .ticket-type-content {
+      flex: 1;
+      padding: 26px 22px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ticket-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 12px;
+    }
+
+    .ticket-scroll-area::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ticket-movie-hero {
+      display: flex;
+      gap: 24px;
+      padding: 0 12px;
+      margin-bottom: 24px;
+      flex-shrink: 0;
+    }
+
+    .ticket-poster-box {
+      width: 132px;
+      height: 184px;
+      border-radius: 26px;
+      background-color: #DCDCDC;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .ticket-poster-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ticket-movie-info {
+      flex: 1;
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      color: var(--color-ink);
+    }
+
+    .ticket-movie-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.35;
+      margin-bottom: 18px;
+    }
+
+    .ticket-movie-meta {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--color-ink);
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+
+    .ticket-movie-meta strong {
+      font-weight: 700;
+    }
+
+    .ticket-movie-tags {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-ink);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ticket-tabs {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 0 10px;
+      flex-shrink: 0;
+    }
+
+    .ticket-tab-btn {
+      background: none;
+      border: none;
+      font-size: 17px;
+      font-weight: 700;
+      color: #B4B8C2;
+      cursor: pointer;
+      padding: 6px 14px;
+      letter-spacing: 0.5px;
+      transition: color 0.15s ease;
+    }
+
+    .ticket-tab-btn.active {
+      color: var(--color-ink);
+    }
+
+    .ticket-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .ticket-card {
+      width: 100%;
+      min-height: 98px;
+      border: 1.4px solid var(--color-ink);
+      border-radius: 28px;
+      background-color: #FFFFFF;
+      padding: 18px 22px 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ticket-card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-width: 135px;
+    }
+
+    .ticket-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .ticket-desc {
+      font-size: 11px;
+      font-weight: 500;
+      color: #7D7689;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .ticket-price {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-ink);
+      white-space: nowrap;
+    }
+
+    .ticket-stepper {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+
+    .stepper-circle-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.8px solid var(--color-yellow);
+      background-color: #FFFFFF;
+      color: var(--color-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+
+    .stepper-circle-btn:active {
+      transform: scale(0.9);
+      background-color: #FFF8E1;
+    }
+
+    .stepper-circle-btn.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .stepper-count {
+      min-width: 14px;
+      text-align: center;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-header-bg);
+    }
+
+    .ticket-bottom-bar {
+      padding: 12px 4px 4px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      position: relative;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+      z-index: 24;
+    }
+
+    .ticket-summary-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 6px;
+      position: relative;
+      z-index: 25;
+    }
+
+    .ticket-total-amount {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 0.5px;
+      line-height: 1.25;
+    }
+
+    .ticket-total-sub {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .ticket-detail-toggle {
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #B4B8C2;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .ticket-detail-toggle svg {
+      transition: transform 0.2s ease;
+    }
+
+    .ticket-detail-toggle.open svg {
+      transform: rotate(180deg);
+    }
+
+    .ticket-detail-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background-color: rgba(45, 27, 66, 0.36);
+      z-index: 16;
+    }
+
+    .ticket-detail-backdrop.open {
+      display: block;
+    }
+
+    /* 白色底部明細面板：固定佔 420px 高度，讓下方 ticket-bottom-bar 永遠完整留在畫面底部 */
+    .ticket-detail-popover {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 84px;
+      height: 365px;
+      background-color: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      padding: 14px 32px 14px 32px;
+      box-shadow: 0 -8px 24px rgba(45, 27, 66, 0.16);
+      z-index: 20;
+      color: var(--color-ink);
+      flex-direction: column;
+    }
+
+    .ticket-detail-popover.open {
+      display: flex;
+      animation: detailSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes detailSheetUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .detail-sheet-handle {
+      width: 112px;
+      height: 4px;
+      border-radius: 99px;
+      background-color: #DCD8E2;
+      margin: 0 auto 14px auto;
+      flex-shrink: 0;
+    }
+
+    .detail-sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      margin-bottom: 12px;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .detail-item-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .detail-item-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .detail-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      line-height: 1.25;
+    }
+
+    .detail-item-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .detail-item-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #6B5D7B;
+      margin-top: 2px;
+    }
+
+    .detail-item-subtotal {
+      font-size: 15px;
+      font-weight: 700;
+      color: #6B5D7B;
+    }
+
+    .detail-divider {
+      height: 1px;
+      background-color: #DFDCE4;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .detail-summary-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .detail-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .detail-summary-row .val-purple {
+      color: #6B5D7B;
+      font-size: 15.5px;
+    }
+
+    .detail-summary-row .val-yellow {
+      color: var(--color-yellow);
+      font-size: 16px;
+    }
+
+    .ticket-next-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.14);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .ticket-next-btn.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .ticket-next-btn:active {
+      transform: scale(0.93);
+    }
+
+    .ticket-close-detail-btn {
+      display: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.14);
+      z-index: 25;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .ticket-close-detail-btn.open {
+      display: flex;
+    }
+
+    .ticket-close-detail-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ==========================================================================
+       7-5. 訂票第三步：劃位作業頁面（真向量重排縮放、四邊排號/座號固定對齊不變形）
+       ========================================================================== */
+    .seat-selection-content {
+      flex: 1;
+      padding: 20px 0 14px 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    .seat-screen-bar {
+      width: calc(100% - 76px);
+      height: 28px;
+      margin: 0 auto 12px auto;
+      background-color: #DFDCE4;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-ink);
+      letter-spacing: 2px;
+      flex-shrink: 0;
+    }
+
+    /* 393 × 441 隱形邊界框：上/下欄號與左/右排號固定貼邊對齊，中間座位區純幾何縮放不模糊 */
+    .seat-zoom-viewport {
+      width: 393px;
+      height: 441px;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 4px 12px;
+      touch-action: none;
+      user-select: none;
+      background-color: #FFFFFF;
+    }
+
+    /* 頂部與底部固定欄號列（字體大小永遠固定 11px，隨水平滑動同步對齊每一欄） */
+    .seat-col-strip-row {
+      height: 20px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+      z-index: 6;
+    }
+
+    .seat-corner-spacer {
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .seat-col-strip-clip {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+
+    .seat-col-strip-track {
+      display: flex;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .seat-col-num {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* 中央主區域：左側固定排數字母 + 中間可縮放平移座位格 + 右側固定排數字母 */
+    .seat-middle-band {
+      flex: 1;
+      display: flex;
+      align-items: stretch;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .seat-row-strip-clip {
+      width: 24px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #FFFFFF;
+      z-index: 6;
+      flex-shrink: 0;
+    }
+
+    .seat-row-strip-track {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      will-change: transform;
+    }
+
+    .seat-row-letter {
+      width: 24px;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-header-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seat-cells-clip {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .seat-cells-track {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+
+    .seat-grid-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .seat-cell-btn {
+      border-radius: 7px;
+      border: none;
+      background-color: #DFDCE4;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      transition: background-color 0.14s ease;
+    }
+
+    .seat-cell-btn.selected {
+      background-color: var(--color-header-bg);
+      color: #FFFFFF;
+    }
+
+    .seat-cell-btn.occupied {
+      background-color: #D45F5D;
+      color: transparent;
+      cursor: not-allowed;
+    }
+    
+
+    .seat-bottom-panel {
+      flex: 1;
+      padding: 6px 26px 8px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 10px;
+      background-color: #FFFFFF;
+      z-index: 10;
+    }
+
+    .seat-status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .seat-available-text {
+      color: var(--color-ink);
+    }
+
+    .seat-picked-text {
+      color: var(--color-yellow);
+      transition: color 0.15s ease;
+    }
+
+    .seat-picked-text.complete {
+      color: var(--color-header-bg);
+    }
+
+    .seat-bottom-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 64px;
+    }
+
+    .seat-chips-wrap {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      align-content: flex-end;
+    }
+
+    .seat-chip-pill {
+      height: 34px;
+      padding: 0 18px;
+      border: 1.4px solid var(--color-ink);
+      border-radius: 17px;
+      background-color: #FFFFFF;
+      color: var(--color-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.12s ease, transform 0.1s ease;
+    }
+
+    .seat-chip-pill:hover {
+      background-color: #F6F3FA;
+    }
+
+    .seat-chip-pill:active {
+      transform: scale(0.95);
+    }
+
+    .seat-next-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      opacity: 0.42;
+      pointer-events: none;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.12);
+      transition: opacity 0.18s ease, transform 0.15s ease;
+    }
+
+    .seat-next-btn.ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .seat-next-btn.ready:active {
+      transform: scale(0.93);
+    }
+
+    /* ==========================================================================
+       8. 其他底部導覽分頁
+       ========================================================================== */
+    .placeholder-page-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: var(--color-placeholder);
+      font-size: 15px;
+    }
+
+    /* ==========================================================================
+       9. 底部功能狀態欄
+       ========================================================================== */
+    .bottom-nav {
+      height: 78px;
+      background-color: var(--color-nav-bg);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 4px 8px 10px 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 58px;
+      cursor: pointer;
+      color: var(--color-nav-inactive);
+      transition: color 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-item svg {
+      width: 23px;
+      height: 23px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-item span {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-item.active {
+      color: var(--color-header-bg);
+    }
+
+    .nav-item.active span {
+      font-weight: 700;
+    }
+
+    .nav-item:active {
+      transform: scale(0.93);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame" id="phone-frame">
+
+    <!-- 頁面 1：首頁 -->
+    <section id="page-home" class="page active">
+      <header class="app-header">
+        <h1>首頁</h1>
+      </header>
+
+      <main class="home-content">
+        <div class="booking-entry-card">
+          <span class="booking-entry-title">訂票</span>
+          <button
+            type="button"
+            class="yellow-arrow-btn"
+            aria-label="前往訂票頁面"
+            onclick="goToPage('page-booking')"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <h2 class="section-title">近期熱門</h2>
+        <div class="carousel-box hot-movies" id="carousel-hot">
+          <div class="carousel-track">
+            <div class="carousel-slide slide-clean">
+              <img src="images/hot-1.jpg" alt="近期熱門圖片 1" onerror="this.style.display='none'" />
+              <span class="slide-caption">近期熱門圖片 1（點左半上一張／點右半下一張）</span>
+            </div>
+            <div class="carousel-slide slide-tinted-1">
+              <img src="images/hot-2.jpg" alt="近期熱門圖片 2" onerror="this.style.display='none'" />
+              <span class="slide-caption">近期熱門圖片 2</span>
+            </div>
+            <div class="carousel-slide slide-tinted-2">
+              <img src="images/hot-3.jpg" alt="近期熱門圖片 3" onerror="this.style.display='none'" />
+              <span class="slide-caption">近期熱門圖片 3</span>
+            </div>
+          </div>
+          <div class="tap-zone left" title="點擊切換上一張" onclick="hotCarousel.prev()"></div>
+          <div class="tap-zone right" title="點擊切換下一張" onclick="hotCarousel.next()"></div>
+          <div class="carousel-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <h2 class="section-title">焦點活動</h2>
+        <div class="carousel-box events" id="carousel-event">
+          <div class="carousel-track">
+            <div class="carousel-slide slide-clean">
+              <img src="images/event-1.jpg" alt="焦點活動圖片 1" onerror="this.style.display='none'" />
+              <span class="slide-caption">焦點活動圖片 1（點左半上一張／點右半下一張）</span>
+            </div>
+            <div class="carousel-slide slide-tinted-1">
+              <img src="images/event-2.jpg" alt="焦點活動圖片 2" onerror="this.style.display='none'" />
+              <span class="slide-caption">焦點活動圖片 2</span>
+            </div>
+            <div class="carousel-slide slide-tinted-2">
+              <img src="images/event-3.jpg" alt="焦點活動圖片 3" onerror="this.style.display='none'" />
+              <span class="slide-caption">焦點活動圖片 3</span>
+            </div>
+          </div>
+          <div class="tap-zone left" title="點擊切換上一張" onclick="eventCarousel.prev()"></div>
+          <div class="tap-zone right" title="點擊切換下一張" onclick="eventCarousel.next()"></div>
+          <div class="carousel-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- 頁面 2-1：訂票頁（選擇影院 / 選擇電影 / 選擇時間） -->
+    <section id="page-booking" class="page">
+      <header class="app-header">
+        <button
+          type="button"
+          class="back-btn"
+          aria-label="返回首頁"
+          onclick="goToPage('page-home')"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>訂票</span>
+        </button>
+      </header>
+
+      <main class="booking-content" id="booking-content">
+        <div class="selector-group" id="cinema-group">
+          <div class="selector-card" id="card-cinema" onclick="toggleCinemaDropdown(event)">
+            <span class="selector-label">選擇影院</span>
+            <span class="selector-value" id="value-cinema">台北長春國賓影城</span>
+          </div>
+          <div class="cinema-dropdown" id="cinema-dropdown">
+            <ul class="cinema-list" id="cinema-list"></ul>
+          </div>
+        </div>
+
+        <div class="selector-group" id="movie-group">
+          <div class="selector-card" id="card-movie" onclick="toggleMovieDropdown(event)">
+            <span class="selector-label">選擇電影</span>
+            <span class="selector-value placeholder" id="value-movie">選擇電影</span>
+          </div>
+          <div class="movie-dropdown" id="movie-dropdown" onclick="event.stopPropagation()">
+            <div class="movie-search-box">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              </svg>
+              <input
+                type="search"
+                class="movie-search-input"
+                id="movie-search-input"
+                placeholder="輸入電影名稱"
+                enterkeyhint="search"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                autocomplete="off"
+                oninput="handleMovieSearch()"
+              />
+              <button
+                type="button"
+                class="search-clear-btn"
+                id="search-clear-btn"
+                title="清除搜尋文字"
+                onclick="clearMovieSearch()"
+              >✕</button>
+            </div>
+            <div class="movie-list-wrapper">
+              <ul class="movie-list" id="movie-list" onscroll="updateMovieScrollbar()"></ul>
+              <div class="custom-scrollbar-track" id="movie-scroll-track">
+                <div class="custom-scrollbar-thumb" id="movie-scroll-thumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="selector-group" id="time-group">
+          <div class="selector-card disabled" id="card-time" onclick="handleTimeCardClick(event)">
+            <span class="selector-label">選擇時間</span>
+            <span class="selector-value placeholder" id="value-time">選擇時間</span>
+          </div>
+          <div class="time-dropdown" id="time-dropdown" onclick="event.stopPropagation()">
+            <div class="time-dropdown-header" id="time-dropdown-header">
+              <span class="time-dropdown-title">選擇日期</span>
+            </div>
+            <div class="time-list-wrapper">
+              <ul class="time-pill-list" id="time-pill-list" onscroll="updateTimeScrollbar()"></ul>
+              <div class="custom-scrollbar-track" id="time-scroll-track">
+                <div class="custom-scrollbar-thumb" id="time-scroll-thumb"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="booking-next-btn"
+          id="booking-next-btn"
+          aria-label="下一步"
+          onclick="handleBookingNextStep(event)"
+        >
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="19" y2="12"></line>
+            <polyline points="13 6 19 12 13 18"></polyline>
+          </svg>
+        </button>
+      </main>
+    </section>
+
+    <!-- 頁面 2-2：訂票頁－票種選擇（一般票種 / 特殊票種） -->
+    <section id="page-ticket-type" class="page">
+      <header class="app-header">
+        <button
+          type="button"
+          class="back-btn"
+          aria-label="返回選擇影院與場次"
+          onclick="goToPage('page-booking')"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>訂票</span>
+        </button>
+      </header>
+
+      <main class="ticket-type-content">
+        <div class="ticket-scroll-area">
+          <div class="ticket-movie-hero">
+            <div class="ticket-poster-box">
+              <img
+                id="ticket-poster-img"
+                src=""
+                alt="電影海報"
+                onerror="this.style.display='none'"
+                onload="this.style.display='block'"
+              />
+            </div>
+
+            <div class="ticket-movie-info">
+              <h2 class="ticket-movie-title" id="ticket-movie-title">破墓</h2>
+              <div class="ticket-movie-meta">
+                <div>上映日期：<span id="ticket-release-date">2026-12-18</span></div>
+                <div>電影時長：<span id="ticket-duration"><strong>2</strong> hr <strong>14</strong> min</span></div>
+              </div>
+              <div class="ticket-movie-tags" id="ticket-movie-tags">
+                <span>#懸疑驚悚</span>
+                <span>#民俗靈異</span>
+                <span>#韓影</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ticket-tabs">
+            <button
+              type="button"
+              class="ticket-tab-btn active"
+              id="tab-general-ticket"
+              onclick="switchTicketTab('general')"
+            >一般票種</button>
+            <button
+              type="button"
+              class="ticket-tab-btn"
+              id="tab-special-ticket"
+              onclick="switchTicketTab('special')"
+            >特殊票種</button>
+          </div>
+
+          <div class="ticket-card-list" id="ticket-card-list"></div>
+        </div>
+
+        <div class="ticket-detail-backdrop" id="ticket-detail-backdrop" onclick="closeTicketDetail(event)"></div>
+        <div class="ticket-detail-popover" id="ticket-detail-popover" onclick="event.stopPropagation()"></div>
+
+        <div class="ticket-bottom-bar" id="ticket-bottom-bar">
+          <div class="ticket-summary-box" id="ticket-summary-box">
+            <div class="ticket-total-amount" id="ticket-total-amount">金額：0 元</div>
+            <div class="ticket-total-sub">
+              <span id="ticket-total-count">共 0 張</span>
+              <button
+                type="button"
+                class="ticket-detail-toggle"
+                id="ticket-detail-toggle"
+                onclick="toggleTicketDetail(event)"
+              >
+                <span>詳情</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="ticket-next-btn disabled"
+            id="ticket-next-btn"
+            aria-label="前往劃位"
+            onclick="handleTicketNextStep()"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="ticket-close-detail-btn"
+            id="ticket-close-detail-btn"
+            aria-label="關閉票種明細"
+            onclick="closeTicketDetail(event)"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </main>
+    </section>
+
+    <!-- 頁面 2-3：訂票頁－劃位作業 -->
+    <section id="page-seat-selection" class="page">
+      <header class="app-header">
+        <button
+          type="button"
+          class="back-btn"
+          aria-label="返回選擇票種"
+          onclick="goToPage('page-ticket-type')"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>劃位作業</span>
+        </button>
+      </header>
+
+      <main class="seat-selection-content">
+        <div class="seat-screen-bar">銀幕</div>
+
+        <div class="seat-zoom-viewport" id="seat-zoom-viewport">
+          <!-- 頂部固定座位編號 -->
+          <div class="seat-col-strip-row">
+            <div class="seat-corner-spacer"></div>
+            <div class="seat-col-strip-clip">
+              <div class="seat-col-strip-track" id="seat-col-top-track"></div>
+            </div>
+            <div class="seat-corner-spacer"></div>
+          </div>
+
+          <!-- 中央左右固定排數 + 座位矩陣 -->
+          <div class="seat-middle-band">
+            <div class="seat-row-strip-clip">
+              <div class="seat-row-strip-track" id="seat-row-left-track"></div>
+            </div>
+
+            <div class="seat-cells-clip" id="seat-cells-clip">
+              <div class="seat-cells-track" id="seat-cells-track"></div>
+            </div>
+
+            <div class="seat-row-strip-clip">
+              <div class="seat-row-strip-track" id="seat-row-right-track"></div>
+            </div>
+          </div>
+
+          <!-- 底部固定座位編號 -->
+          <div class="seat-col-strip-row">
+            <div class="seat-corner-spacer"></div>
+            <div class="seat-col-strip-clip">
+              <div class="seat-col-strip-track" id="seat-col-bottom-track"></div>
+            </div>
+            <div class="seat-corner-spacer"></div>
+          </div>
+        </div>
+
+        <div class="seat-bottom-panel">
+          <div class="seat-status-header">
+            <span class="seat-available-text" id="seat-available-count">可選座位數：0</span>
+            <span class="seat-picked-text" id="seat-picked-count">已選座位數：0</span>
+          </div>
+
+          <div class="seat-bottom-main">
+            <div class="seat-chips-wrap" id="seat-chips-wrap"></div>
+
+            <button
+              type="button"
+              class="seat-next-btn"
+              id="seat-next-btn"
+              aria-label="確認座位並前往下一步"
+              onclick="handleSeatNextStep()"
+            >
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- 頁面 3～6：底部功能狀態欄其他分頁 -->
+    <section id="page-movies" class="page">
+      <header class="app-header"><h1>電影</h1></header>
+      <div class="placeholder-page-body">電影總覽頁面</div>
+    </section>
+
+    <section id="page-food" class="page">
+      <header class="app-header"><h1>購餐</h1></header>
+      <div class="placeholder-page-body">線上購餐頁面</div>
+    </section>
+
+    <section id="page-tickets" class="page">
+      <header class="app-header"><h1>票券</h1></header>
+      <div class="placeholder-page-body">我的票券頁面</div>
+    </section>
+
+    <section id="page-profile" class="page">
+      <header class="app-header"><h1>我的</h1></header>
+      <div class="placeholder-page-body">會員中心頁面</div>
+    </section>
+
+    <!-- 底部功能狀態欄 -->
+    <nav class="bottom-nav" aria-label="底部功能狀態欄">
+      <button type="button" class="nav-item active" data-target="page-home" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 10.5L12 3l9 7.5"></path>
+          <path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5"></path>
+        </svg>
+        <span>首頁</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-movies" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+          <line x1="7.5" y1="4" x2="7.5" y2="20"></line>
+          <line x1="16.5" y1="4" x2="16.5" y2="20"></line>
+          <line x1="3" y1="8" x2="7.5" y2="8"></line>
+          <line x1="3" y1="12" x2="7.5" y2="12"></line>
+          <line x1="3" y1="16" x2="7.5" y2="16"></line>
+          <line x1="16.5" y1="8" x2="21" y2="8"></line>
+          <line x1="16.5" y1="12" x2="21" y2="12"></line>
+          <line x1="16.5" y1="16" x2="21" y2="16"></line>
+        </svg>
+        <span>電影</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-food" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <path d="M6.5 10.5h11L16 20H8L6.5 10.5z"></path>
+          <path d="M7 10.5a2.8 2.8 0 0 1 2.4-2.8 3.2 3.2 0 0 1 5.2 0A2.8 2.8 0 0 1 17 10.5"></path>
+          <line x1="10" y1="10.5" x2="10.5" y2="20"></line>
+          <line x1="14" y1="10.5" x2="13.5" y2="20"></line>
+        </svg>
+        <span>購餐</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-tickets" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v2a1.5 1.5 0 0 0 0 3v2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-2a1.5 1.5 0 0 0 0-3v-2z"></path>
+        </svg>
+        <span>票券</span>
+      </button>
+
+      <button type="button" class="nav-item" data-target="page-profile" onclick="switchTab(this)">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8.5" r="3.8"></circle>
+          <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+        </svg>
+        <span>我的</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // 切換主畫面分頁：關閉所有下拉選單與票種明細面板，並同步更新底部導覽列選中狀態
+    function goToPage(pageId) {
+      closeAllDropdowns();
+      closeTicketDetail();
+      if (movieSearchInputEl) movieSearchInputEl.blur();
+
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+
+      const targetPage = document.getElementById(pageId);
+      if (targetPage) {
+        targetPage.classList.add('active');
+      }
+
+      const navTargetId = (
+        pageId === 'page-booking' ||
+        pageId === 'page-ticket-type' ||
+        pageId === 'page-seat-selection'
+      ) ? 'page-home' : pageId;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === navTargetId);
+      });
+    }
+
+    function switchTab(buttonEl) {
+      goToPage(buttonEl.dataset.target);
+    }
+
+    // 建立輪播控制器：支援自動播放、點擊左右切換與指示點同步
+    function createCarousel(containerId, intervalMs = 3500) {
+      const container = document.getElementById(containerId);
+      const track = container.querySelector('.carousel-track');
+      const slides = container.querySelectorAll('.carousel-slide');
+      const dots = container.querySelectorAll('.dot');
+      const totalSlides = slides.length;
+      let currentIndex = 0;
+      let autoPlayTimer = null;
+
+      function updateView() {
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentIndex);
+        });
+      }
+
+      function next() {
+        currentIndex = (currentIndex + 1) % totalSlides;
+        updateView();
+        resetAutoPlay();
+      }
+
+      function prev() {
+        currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+        updateView();
+        resetAutoPlay();
+      }
+
+      function resetAutoPlay() {
+        if (autoPlayTimer) clearInterval(autoPlayTimer);
+        autoPlayTimer = setInterval(() => {
+          currentIndex = (currentIndex + 1) % totalSlides;
+          updateView();
+        }, intervalMs);
+      }
+
+      resetAutoPlay();
+      return { next, prev };
+    }
+
+    const hotCarousel = createCarousel('carousel-hot', 3500);
+    const eventCarousel = createCarousel('carousel-event', 4200);
+
+    const CINEMA_STORAGE_KEY = 'ambassador_last_cinema';
+    const DEFAULT_CINEMA = '台北長春國賓影城';
+
+    const CINEMA_LIST = [
+      '國賓大戲院',
+      '台北長春國賓影城',
+      '林口昕境國賓影城',
+      '新莊晶冠國賓影城',
+      '淡水禮萊國賓影城',
+      '八德置地國賓影城',
+      '高雄義大國賓影城',
+      '高雄SKM Park國賓影城'
+    ];
+
+    let selectedCinema = localStorage.getItem(CINEMA_STORAGE_KEY) || DEFAULT_CINEMA;
+    if (!CINEMA_LIST.includes(selectedCinema)) {
+      selectedCinema = DEFAULT_CINEMA;
+    }
+
+    const cinemaDropdownEl = document.getElementById('cinema-dropdown');
+    const cinemaListEl = document.getElementById('cinema-list');
+    const cinemaValueEl = document.getElementById('value-cinema');
+
+    function renderCinemaOptions() {
+      cinemaListEl.innerHTML = '';
+      CINEMA_LIST.forEach(cinemaName => {
+        const li = document.createElement('li');
+        li.className = 'option-item';
+        li.textContent = cinemaName;
+        if (cinemaName === selectedCinema) {
+          li.classList.add('selected');
+        }
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectCinema(cinemaName);
+        });
+        cinemaListEl.appendChild(li);
+      });
+    }
+
+    // 重設日期/場次、票種數量與已選座位（切換影院或電影時呼叫，避免殘留舊場次資料）
+    function resetTimeAndTicketSelections() {
+      selectedDate = null;
+      selectedShowtime = null;
+      timeStep = 'date';
+      if (timeValueEl) {
+        timeValueEl.textContent = '選擇時間';
+        timeValueEl.classList.add('placeholder');
+      }
+      ticketCounts = { combo: 0, regular: 0, senior: 0, disability: 0 };
+      selectedSeats = [];
+      updateTicketSummary();
+    }
+
+    // 選擇影院：儲存至 localStorage 記住上次選擇；若更換影院則清空後續電影、時間與票種選擇
+    function selectCinema(cinemaName) {
+      const changed = selectedCinema !== cinemaName;
+      selectedCinema = cinemaName;
+      try {
+        localStorage.setItem(CINEMA_STORAGE_KEY, selectedCinema);
+      } catch (err) {}
+      cinemaValueEl.textContent = selectedCinema;
+      cinemaValueEl.classList.remove('placeholder');
+
+      if (changed) {
+        selectedMovie = null;
+        if (movieValueEl) {
+          movieValueEl.textContent = '選擇電影';
+          movieValueEl.classList.add('placeholder');
+          movieValueEl.classList.remove('two-line');
+        }
+        resetTimeAndTicketSelections();
+        const timeCardEl = document.getElementById('card-time');
+        if (timeCardEl) timeCardEl.classList.add('disabled');
+        renderMovieOptions(movieSearchInputEl ? movieSearchInputEl.value : '');
+      }
+
+      renderCinemaOptions();
+      closeCinemaDropdown();
+      updateBookingNextButton();
+    }
+
+    function toggleCinemaDropdown(event) {
+      event.stopPropagation();
+      closeMovieDropdown();
+      closeTimeDropdown();
+      cinemaDropdownEl.classList.toggle('open');
+      updateBookingNextButton();
+    }
+
+    function closeCinemaDropdown() {
+      cinemaDropdownEl.classList.remove('open');
+      updateBookingNextButton();
+    }
+
+    cinemaValueEl.textContent = selectedCinema;
+    renderCinemaOptions();
+
+    const MOVIE_LIST = [
+      '破墓',
+      '排球少年！！垃圾場的決戰',
+      '排球少年！！VS 小巨人',
+      '名偵探柯南：100萬美元的五稜星',
+      '芙莉歐莎：瘋狂麥斯傳奇篇章',
+      '腦筋急轉彎 2',
+      '哥吉拉與金剛：新帝國',
+      '鬼滅之刃：無限城篇',
+      '鬼才之道',
+      '角頭－大橋頭',
+      '猩球崛起：王國誕生',
+      '周處除三害',
+      '沙丘：第二部',
+      '死侍與金鋼狼',
+      '異形：羅穆路斯',
+      '荒野機器人'
+    ];
+
+    const ZHUYIN_ORDER = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
+    const FIRST_CHAR_ZHUYIN = {
+      '破': 'ㄆ',
+      '排': 'ㄆ',
+      '名': 'ㄇ',
+      '芙': 'ㄈ',
+      '腦': 'ㄋ',
+      '哥': 'ㄍ',
+      '鬼': 'ㄍ',
+      '荒': 'ㄏ',
+      '角': 'ㄐ',
+      '猩': 'ㄒ',
+      '周': 'ㄓ',
+      '沙': 'ㄕ',
+      '死': 'ㄙ',
+      '異': 'ㄧ'
+    };
+
+    const SORTED_MOVIE_LIST = [...MOVIE_LIST].sort((a, b) => {
+      const zA = FIRST_CHAR_ZHUYIN[a[0]] || '';
+      const zB = FIRST_CHAR_ZHUYIN[b[0]] || '';
+      const idxA = ZHUYIN_ORDER.indexOf(zA);
+      const idxB = ZHUYIN_ORDER.indexOf(zB);
+      if (idxA !== -1 && idxB !== -1 && idxA !== idxB) {
+        return idxA - idxB;
+      }
+      return a.localeCompare(b, 'zh-Hant-TW');
+    });
+
+    let selectedMovie = null;
+
+    const movieDropdownEl = document.getElementById('movie-dropdown');
+    const movieListEl = document.getElementById('movie-list');
+    const movieValueEl = document.getElementById('value-movie');
+    const movieSearchInputEl = document.getElementById('movie-search-input');
+    const searchClearBtnEl = document.getElementById('search-clear-btn');
+    const movieScrollTrackEl = document.getElementById('movie-scroll-track');
+    const movieScrollThumbEl = document.getElementById('movie-scroll-thumb');
+
+    // 格式化電影卡片顯示文字：片名較長時在標點或空白處斷成兩行，避免卡片擠爆
+    function formatMovieCardDisplay(title) {
+      const chars = [...title];
+      if (chars.length <= 8) {
+        return { text: title, isTwoLine: false };
+      }
+
+      const naturalBreaks = [];
+      for (let i = 1; i < chars.length; i++) {
+        const prev = chars[i - 1];
+        const curr = chars[i];
+        if ((['：', '－', '！', '、'].includes(prev) && curr !== '！') || curr === ' ') {
+          naturalBreaks.push(i);
+        }
+      }
+
+      let bestSplit = -1;
+
+      if (naturalBreaks.length > 0) {
+        bestSplit = naturalBreaks.reduce((best, idx) => {
+          const score = Math.abs(idx - 8) + Math.abs((chars.length - idx) - 8);
+          const bestScore = Math.abs(best - 8) + Math.abs((chars.length - best) - 8);
+          return score < bestScore ? idx : best;
+        }, naturalBreaks[0]);
+      } else {
+        bestSplit = chars.length <= 16 ? Math.min(8, Math.ceil(chars.length / 2)) : Math.ceil(chars.length / 2);
+      }
+
+      const line1 = chars.slice(0, bestSplit).join('').trim();
+      const line2 = chars.slice(bestSplit).join('').trim();
+
+      return {
+        text: `${line1}\n${line2}`,
+        isTwoLine: true
+      };
+    }
+
+    // 依搜尋關鍵字過濾片單並渲染下拉選項，完成後更新自訂捲軸位置
+    function renderMovieOptions(keyword = '') {
+      movieListEl.innerHTML = '';
+      const trimmedKeyword = keyword.trim().toLowerCase();
+
+      const filteredMovies = SORTED_MOVIE_LIST.filter(title =>
+        title.toLowerCase().includes(trimmedKeyword)
+      );
+
+      if (filteredMovies.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'movie-empty-tip';
+        emptyLi.textContent = '找不到符合的電影名稱';
+        movieListEl.appendChild(emptyLi);
+      } else {
+        filteredMovies.forEach(movieTitle => {
+          const li = document.createElement('li');
+          li.className = 'option-item';
+          li.textContent = movieTitle;
+
+          if (movieTitle === selectedMovie) {
+            li.classList.add('selected');
+          }
+
+          li.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectMovie(movieTitle);
+          });
+
+          movieListEl.appendChild(li);
+        });
+      }
+
+      requestAnimationFrame(updateMovieScrollbar);
+    }
+
+    function selectMovie(movieTitle) {
+      const movieChanged = selectedMovie !== movieTitle;
+      selectedMovie = movieTitle;
+
+      const formatted = formatMovieCardDisplay(selectedMovie);
+      movieValueEl.textContent = formatted.text;
+      movieValueEl.classList.remove('placeholder');
+      movieValueEl.classList.toggle('two-line', formatted.isTwoLine);
+
+      const timeCardEl = document.getElementById('card-time');
+      if (timeCardEl) {
+        timeCardEl.classList.remove('disabled');
+      }
+
+      if (movieChanged) {
+        resetTimeAndTicketSelections();
+      }
+
+      renderMovieOptions(movieSearchInputEl.value);
+      closeMovieDropdown();
+      movieSearchInputEl.blur();
+      updateBookingNextButton();
+    }
+
+    function handleMovieSearch() {
+      const keyword = movieSearchInputEl.value;
+      searchClearBtnEl.classList.toggle('visible', keyword.length > 0);
+      movieListEl.scrollTop = 0;
+      renderMovieOptions(keyword);
+    }
+
+    function clearMovieSearch() {
+      movieSearchInputEl.value = '';
+      searchClearBtnEl.classList.remove('visible');
+      movieListEl.scrollTop = 0;
+      renderMovieOptions('');
+      movieSearchInputEl.focus();
+    }
+
+    function updateMovieScrollbar() {
+      const scrollHeight = movieListEl.scrollHeight;
+      const clientHeight = movieListEl.clientHeight;
+      const scrollTop = movieListEl.scrollTop;
+      const trackHeight = movieScrollTrackEl.clientHeight;
+
+      if (scrollHeight <= clientHeight || trackHeight === 0) {
+        movieScrollThumbEl.style.opacity = '0';
+        return;
+      }
+
+      movieScrollThumbEl.style.opacity = '1';
+      const thumbHeight = Math.max(36, (clientHeight / scrollHeight) * trackHeight);
+      const maxScrollTop = scrollHeight - clientHeight;
+      const maxThumbTop = trackHeight - thumbHeight;
+      const thumbTop = (scrollTop / maxScrollTop) * maxThumbTop;
+
+      movieScrollThumbEl.style.height = `${thumbHeight}px`;
+      movieScrollThumbEl.style.top = `${thumbTop}px`;
+    }
+
+    function toggleMovieDropdown(event) {
+      event.stopPropagation();
+      closeCinemaDropdown();
+      closeTimeDropdown();
+      const willOpen = !movieDropdownEl.classList.contains('open');
+      movieDropdownEl.classList.toggle('open', willOpen);
+
+      if (willOpen) {
+        renderMovieOptions(movieSearchInputEl.value);
+      } else {
+        movieSearchInputEl.blur();
+      }
+      updateBookingNextButton();
+    }
+
+    function closeMovieDropdown() {
+      movieDropdownEl.classList.remove('open');
+      updateBookingNextButton();
+    }
+
+    const DATE_OPTIONS = [
+      '12/7 (一)',
+      '12/8 (二)',
+      '12/9 (三)',
+      '12/10 (四)',
+      '12/11 (五)',
+      '12/12 (六)',
+      '12/13 (日)'
+    ];
+
+    const SHOWTIME_OPTIONS = [
+      { time: '10：30', hall: '1廳 [ 64席 ]', capacity: 64 },
+      { time: '12：30', hall: '2廳 [ 128席 ]', capacity: 128 },
+      { time: '14：30', hall: '3廳 [ 240席 ]', capacity: 240 },
+      { time: '16：30', hall: '1廳 [ 64席 ]', capacity: 64 },
+      { time: '19：00', hall: '2廳 [ 128席 ]', capacity: 128 },
+      { time: '21：30', hall: '3廳 [ 240席 ]', capacity: 240 }
+    ];
+
+    let selectedDate = null;
+    let selectedShowtime = null;
+    let timeStep = 'date';
+    let dateTransitionTimer = null;
+
+    const timeDropdownEl = document.getElementById('time-dropdown');
+    const timeDropdownHeaderEl = document.getElementById('time-dropdown-header');
+    const timePillListEl = document.getElementById('time-pill-list');
+    const timeValueEl = document.getElementById('value-time');
+    const timeScrollTrackEl = document.getElementById('time-scroll-track');
+    const timeScrollThumbEl = document.getElementById('time-scroll-thumb');
+    const bookingNextBtnEl = document.getElementById('booking-next-btn');
+
+    function handleTimeCardClick(event) {
+      event.stopPropagation();
+      if (!selectedMovie) {
+        return;
+      }
+      closeCinemaDropdown();
+      closeMovieDropdown();
+
+      const willOpen = !timeDropdownEl.classList.contains('open');
+      timeDropdownEl.classList.toggle('open', willOpen);
+
+      if (willOpen) {
+        if (!selectedDate) {
+          renderDateStep();
+        } else if (timeStep === 'showtime') {
+          renderShowtimeStep();
+        } else {
+          renderDateStep();
+        }
+      }
+      updateBookingNextButton();
+    }
+
+    function renderDateStep() {
+      timeStep = 'date';
+      if (dateTransitionTimer) clearTimeout(dateTransitionTimer);
+
+      timeDropdownHeaderEl.innerHTML = `<span class="time-dropdown-title">選擇日期</span>`;
+      timePillListEl.innerHTML = '';
+      timePillListEl.scrollTop = 0;
+
+      DATE_OPTIONS.forEach(dateStr => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.textContent = dateStr;
+
+        if (dateStr === selectedDate) {
+          li.classList.add('selected');
+        }
+
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectDateOption(dateStr);
+        });
+
+        timePillListEl.appendChild(li);
+      });
+
+      requestAnimationFrame(updateTimeScrollbar);
+    }
+
+    // 選擇日期後先高亮該日期，1 秒後自動切換到同一時間下拉選單內的「選擇場次」步驟
+    function selectDateOption(dateStr) {
+      selectedDate = dateStr;
+      selectedShowtime = null;
+      timeValueEl.textContent = '選擇時間';
+      timeValueEl.classList.add('placeholder');
+      updateBookingNextButton();
+
+      timePillListEl.querySelectorAll('.time-pill-item').forEach(el => {
+        el.classList.toggle('selected', el.textContent === dateStr);
+      });
+
+      if (dateTransitionTimer) clearTimeout(dateTransitionTimer);
+      dateTransitionTimer = setTimeout(() => {
+        renderShowtimeStep();
+      }, 1000);
+    }
+
+    function renderShowtimeStep() {
+      timeStep = 'showtime';
+      timeDropdownHeaderEl.innerHTML = `
+        <button type="button" class="time-back-btn" onclick="backToDateStep(event)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>選擇場次</span>
+        </button>
+      `;
+
+      timePillListEl.innerHTML = '';
+      timePillListEl.scrollTop = 0;
+
+      SHOWTIME_OPTIONS.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.innerHTML = `<span>${item.time}</span><span>${item.hall}</span>`;
+
+        if (selectedShowtime && selectedShowtime.time === item.time && selectedShowtime.hall === item.hall) {
+          li.classList.add('selected');
+        }
+
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectShowtimeOption(item, li);
+        });
+
+        timePillListEl.appendChild(li);
+      });
+
+      requestAnimationFrame(updateTimeScrollbar);
+    }
+
+    function backToDateStep(event) {
+      if (event) event.stopPropagation();
+      renderDateStep();
+    }
+
+    function selectShowtimeOption(item, liEl) {
+      selectedShowtime = item;
+
+      timePillListEl.querySelectorAll('.time-pill-item').forEach(el => {
+        el.classList.remove('selected');
+      });
+      liEl.classList.add('selected');
+
+      timeValueEl.textContent = `${selectedDate}  ${item.time}`;
+      timeValueEl.classList.remove('placeholder');
+
+      updateBookingNextButton();
+    }
+
+    function updateTimeScrollbar() {
+      const scrollHeight = timePillListEl.scrollHeight;
+      const clientHeight = timePillListEl.clientHeight;
+      const scrollTop = timePillListEl.scrollTop;
+      const trackHeight = timeScrollTrackEl.clientHeight;
+
+      if (scrollHeight <= clientHeight || trackHeight === 0) {
+        timeScrollThumbEl.style.opacity = '0';
+        return;
+      }
+
+      timeScrollThumbEl.style.opacity = '1';
+      const thumbHeight = Math.max(40, (clientHeight / scrollHeight) * trackHeight);
+      const maxScrollTop = scrollHeight - clientHeight;
+      const maxThumbTop = trackHeight - thumbHeight;
+      const thumbTop = (scrollTop / maxScrollTop) * maxThumbTop;
+
+      timeScrollThumbEl.style.height = `${thumbHeight}px`;
+      timeScrollThumbEl.style.top = `${thumbTop}px`;
+    }
+
+    function closeTimeDropdown() {
+      if (dateTransitionTimer) clearTimeout(dateTransitionTimer);
+      timeDropdownEl.classList.remove('open');
+      updateBookingNextButton();
+    }
+
+    function closeAllDropdowns() {
+      closeCinemaDropdown();
+      closeMovieDropdown();
+      closeTimeDropdown();
+    }
+
+    function updateBookingNextButton() {
+      const anyDropdownOpen =
+        (cinemaDropdownEl && cinemaDropdownEl.classList.contains('open')) ||
+        (movieDropdownEl && movieDropdownEl.classList.contains('open')) ||
+        (timeDropdownEl && timeDropdownEl.classList.contains('open'));
+
+      const isCompleted = Boolean(selectedCinema && selectedMovie && selectedDate && selectedShowtime);
+      if (bookingNextBtnEl) {
+        bookingNextBtnEl.classList.toggle('visible', isCompleted && !anyDropdownOpen);
+      }
+    }
+
+    function handleBookingNextStep(event) {
+      if (event) event.stopPropagation();
+      if (!selectedCinema || !selectedMovie || !selectedDate || !selectedShowtime) {
+        return;
+      }
+      openTicketTypePage(selectedMovie);
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#cinema-group')) {
+        closeCinemaDropdown();
+      }
+      if (!event.target.closest('#movie-group')) {
+        closeMovieDropdown();
+      }
+      if (!event.target.closest('#time-group')) {
+        closeTimeDropdown();
+      }
+      if (!event.target.closest('#movie-search-input')) {
+        movieSearchInputEl.blur();
+      }
+    });
+
+    const MOVIE_META_DB = {
+      '破墓': { releaseDate: '2026-12-18', hours: 2, mins: 14, tags: ['懸疑驚悚', '民俗靈異', '韓影'] },
+      '排球少年！！垃圾場的決戰': { releaseDate: '2026-12-12', hours: 1, mins: 25, tags: ['熱血運動', '動畫電影', '青春成長'] },
+      '排球少年！！VS 小巨人': { releaseDate: '2026-12-24', hours: 1, mins: 32, tags: ['熱血運動', '動畫電影', '賽場對決'] },
+      '名偵探柯南：100萬美元的五稜星': { releaseDate: '2026-12-19', hours: 1, mins: 51, tags: ['推理懸疑', '動畫電影', '怪盜對決'] },
+      '芙莉歐莎：瘋狂麥斯傳奇篇章': { releaseDate: '2026-12-05', hours: 2, mins: 28, tags: ['末日動作', '荒漠冒險', '史詩復仇'] },
+      '腦筋急轉彎 2': { releaseDate: '2026-12-26', hours: 1, mins: 36, tags: ['溫馨喜劇', '動畫電影', '成長心理'] },
+      '哥吉拉與金剛：新帝國': { releaseDate: '2026-12-04', hours: 1, mins: 55, tags: ['怪獸科幻', '巨幕動作', '地心探險'] },
+      '鬼滅之刃：無限城篇': { releaseDate: '2026-12-31', hours: 2, mins: 22, tags: ['奇幻動作', '動畫電影', '終極決戰'] },
+      '鬼才之道': { releaseDate: '2026-12-15', hours: 1, mins: 52, tags: ['黑色幽默', '靈異喜劇', '台灣電影'] },
+      '角頭－大橋頭': { releaseDate: '2026-12-11', hours: 2, mins: 8, tags: ['犯罪幫派', '兄弟情義', '台灣電影'] },
+      '猩球崛起：王國誕生': { releaseDate: '2026-12-03', hours: 2, mins: 25, tags: ['科幻冒險', '寓言史詩', '末世生存'] },
+      '周處除三害': { releaseDate: '2026-12-06', hours: 2, mins: 14, tags: ['動作犯罪', '心理張力', '台灣電影'] },
+      '沙丘：第二部': { releaseDate: '2026-12-17', hours: 2, mins: 46, tags: ['太空史詩', '科幻巨作', '權謀戰爭'] },
+      '死侍與金鋼狼': { releaseDate: '2026-12-20', hours: 2, mins: 7, tags: ['超級英雄', '嘴砲喜劇', '多重宇宙'] },
+      '異形：羅穆路斯': { releaseDate: '2026-12-13', hours: 1, mins: 59, tags: ['太空恐怖', '科幻驚悚', '密室求生'] },
+      '荒野機器人': { releaseDate: '2026-12-25', hours: 1, mins: 42, tags: ['溫馨治癒', '動畫電影', '自然冒險'] }
+    };
+
+    const TICKET_CATALOG = {
+      general: [
+        { id: 'combo', name: '自由選套票', desc: '附餐一份爆米花\n+一杯飲品', price: 330 },
+        { id: 'regular', name: '普通票', desc: '一般票 無附餐', price: 270 }
+      ],
+      special: [
+        { id: 'senior', name: '敬老票', desc: '65歲以上，\n入場出示證件', price: 160 },
+        { id: 'disability', name: '特價優惠', desc: '入場出示\n身心障礙手冊', price: 160 }
+      ]
+    };
+
+    const BOOKING_FEE = 20;
+    let currentTicketTab = 'general';
+    let ticketCounts = {
+      combo: 0,
+      regular: 0,
+      senior: 0,
+      disability: 0
+    };
+    let maxSelectableSeats = 0;
+
+    // 進入票種選擇頁：載入電影海報/片長/標籤資料，重設票數與座位後切到一般票種
+    function openTicketTypePage(movieTitle) {
+      const meta = MOVIE_META_DB[movieTitle] || {
+        releaseDate: '2026-12-18',
+        hours: 2,
+        mins: 0,
+        tags: ['院線熱映', '數位版', '國賓首選']
+      };
+
+      const posterImgEl = document.getElementById('ticket-poster-img');
+      posterImgEl.style.display = 'none';
+      posterImgEl.src = `images/海報_${movieTitle}.jpg`;
+      posterImgEl.alt = `${movieTitle} 海報`;
+
+      document.getElementById('ticket-movie-title').textContent = movieTitle;
+      document.getElementById('ticket-release-date').textContent = meta.releaseDate;
+      document.getElementById('ticket-duration').innerHTML = `<strong>${meta.hours}</strong> hr <strong>${meta.mins}</strong> min`;
+
+      const tagsEl = document.getElementById('ticket-movie-tags');
+      tagsEl.innerHTML = meta.tags.map(t => `<span>#${t}</span>`).join('');
+
+      ticketCounts = { combo: 0, regular: 0, senior: 0, disability: 0 };
+      selectedSeats = [];
+      closeTicketDetail();
+      switchTicketTab('general');
+      updateTicketSummary();
+      goToPage('page-ticket-type');
+    }
+
+    function switchTicketTab(tabName) {
+      currentTicketTab = tabName;
+      document.getElementById('tab-general-ticket').classList.toggle('active', tabName === 'general');
+      document.getElementById('tab-special-ticket').classList.toggle('active', tabName === 'special');
+      renderTicketCards();
+    }
+
+    function renderTicketCards() {
+      const listEl = document.getElementById('ticket-card-list');
+      const items = TICKET_CATALOG[currentTicketTab] || [];
+      listEl.innerHTML = '';
+
+      items.forEach(ticket => {
+        const count = ticketCounts[ticket.id] || 0;
+        const card = document.createElement('div');
+        card.className = 'ticket-card';
+        card.innerHTML = `
+          <div class="ticket-card-left">
+            <div class="ticket-name">${ticket.name}</div>
+            <div class="ticket-desc">${ticket.desc}</div>
+          </div>
+          <div class="ticket-price">${ticket.price}元/張</div>
+          <div class="ticket-stepper">
+            <button type="button" class="stepper-circle-btn" aria-label="增加一張${ticket.name}" onclick="changeTicketCount('${ticket.id}', 1)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+            <span class="stepper-count">${count}</span>
+            <button type="button" class="stepper-circle-btn ${count === 0 ? 'disabled' : ''}" aria-label="減少一張${ticket.name}" onclick="changeTicketCount('${ticket.id}', -1)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function changeTicketCount(ticketId, delta) {
+      const current = ticketCounts[ticketId] || 0;
+      const nextVal = Math.max(0, Math.min(10, current + delta));
+      ticketCounts[ticketId] = nextVal;
+      renderTicketCards();
+      updateTicketSummary();
+    }
+
+    // 重新計算總張數、票價小計、手續費與合計金額，同步更新底部摘要與「詳情」明細面板
+    function updateTicketSummary() {
+      const allTickets = [...TICKET_CATALOG.general, ...TICKET_CATALOG.special];
+      let totalCount = 0;
+      let ticketSubtotal = 0;
+      const pickedItems = [];
+
+      allTickets.forEach(t => {
+        const qty = ticketCounts[t.id] || 0;
+        if (qty > 0) {
+          const lineTotal = qty * t.price;
+          totalCount += qty;
+          ticketSubtotal += lineTotal;
+          pickedItems.push({
+            name: t.name,
+            unitPrice: t.price,
+            qty,
+            subtotal: lineTotal
+          });
+        }
+      });
+
+      maxSelectableSeats = totalCount;
+      const feeAmount = totalCount > 0 ? BOOKING_FEE : 0;
+      const totalAmount = ticketSubtotal + feeAmount;
+
+      document.getElementById('ticket-total-amount').textContent = `金額：${totalAmount} 元`;
+      document.getElementById('ticket-total-count').textContent = `共 ${totalCount} 張`;
+
+      const popoverEl = document.getElementById('ticket-detail-popover');
+      const itemsHtml = pickedItems.length > 0
+        ? pickedItems.map(item => `
+            <div class="detail-item-row">
+              <div>
+                <div class="detail-item-name">${item.name}</div>
+                <div class="detail-item-sub">${item.unitPrice}元 x${item.qty}</div>
+              </div>
+              <div class="detail-item-subtotal">${item.subtotal}元</div>
+            </div>
+          `).join('')
+        : '<div style="color:#868E9B; font-size:14px;">尚未選擇任何票種</div>';
+
+      popoverEl.innerHTML = `
+        <div class="detail-sheet-handle"></div>
+        <div class="detail-sheet-title">已選票種明細</div>
+        <div class="detail-item-list">${itemsHtml}</div>
+        <div class="detail-divider"></div>
+        <div class="detail-summary-rows">
+          <div class="detail-summary-row">
+            <span>票價小計</span>
+            <span class="val-purple">${ticketSubtotal}元</span>
+          </div>
+          <div class="detail-summary-row">
+            <span>手續費</span>
+            <span class="val-purple">${feeAmount}元</span>
+          </div>
+          <div class="detail-summary-row">
+            <span>合計金額</span>
+            <span class="val-yellow">${totalAmount}元</span>
+          </div>
+        </div>
+      `;
+
+      const nextBtnEl = document.getElementById('ticket-next-btn');
+      nextBtnEl.classList.toggle('disabled', totalCount === 0);
+    }
+
+    function toggleTicketDetail(event) {
+      if (event) event.stopPropagation();
+      const popoverEl = document.getElementById('ticket-detail-popover');
+      const backdropEl = document.getElementById('ticket-detail-backdrop');
+      const toggleBtnEl = document.getElementById('ticket-detail-toggle');
+      const nextBtnEl = document.getElementById('ticket-next-btn');
+      const closeBtnEl = document.getElementById('ticket-close-detail-btn');
+
+      const willOpen = !popoverEl.classList.contains('open');
+      popoverEl.classList.toggle('open', willOpen);
+      backdropEl.classList.toggle('open', willOpen);
+      toggleBtnEl.classList.toggle('open', willOpen);
+
+      if (willOpen) {
+        nextBtnEl.style.display = 'none';
+        closeBtnEl.classList.add('open');
+      } else {
+        closeBtnEl.classList.remove('open');
+        nextBtnEl.style.display = 'flex';
+      }
+    }
+
+    function closeTicketDetail(event) {
+      if (event) event.stopPropagation();
+      const popoverEl = document.getElementById('ticket-detail-popover');
+      const backdropEl = document.getElementById('ticket-detail-backdrop');
+      const toggleBtnEl = document.getElementById('ticket-detail-toggle');
+      const nextBtnEl = document.getElementById('ticket-next-btn');
+      const closeBtnEl = document.getElementById('ticket-close-detail-btn');
+
+      if (popoverEl) popoverEl.classList.remove('open');
+      if (backdropEl) backdropEl.classList.remove('open');
+      if (toggleBtnEl) toggleBtnEl.classList.remove('open');
+      if (closeBtnEl) closeBtnEl.classList.remove('open');
+      if (nextBtnEl) nextBtnEl.style.display = 'flex';
+    }
+
+    function handleTicketNextStep() {
+      if (maxSelectableSeats <= 0) return;
+      openSeatSelectionPage();
+    }
+
+    /* ==========================================================================
+       劃位作業：純向量格子重排縮放（100% 銳利不模糊、已選座位等比放大、四邊排號/欄號同步對齊）
+       - 依影廳座位數（64 / 128 / 240 席）決定排數字母與欄號排列
+       - 縮放或平移時動態調整格子寬高、間距與四邊排號/欄號軌道位移，保持對齊不變形
+       ========================================================================== */
+    const SEAT_LAYOUT_CONFIGS = {
+      64: {
+        rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+        colNumbers: [7, 5, 3, 1, 2, 4, 6, 8],
+        baseCell: 28,
+        baseGap: 7
+      },
+      128: {
+        rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
+        colNumbers: [15, 13, 11, 9, 7, 5, 3, 1, 2, 4, 6, 8, 10, 12, 14, 16],
+        baseCell: 16,
+        baseGap: 3
+      },
+      240: {
+        rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'],
+        colNumbers: [19, 17, 15, 13, 11, 9, 7, 5, 3, 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
+        baseCell: 14,
+        baseGap: 2
+      }
+    };
+
+    
+    // 假裝固定已被他人劃走的座位（key 格式為 "排數-座號"）
+    const OCCUPIED_SEATS = new Set([
+      'D-1',
+      'D-2'
+    ]);
+
+    const MIN_ZOOM = 1.0;
+    const MAX_ZOOM = 2.6;
+
+    let selectedSeats = [];
+    let zoomScale = 1.0;
+    let zoomPanX = 0;
+    let zoomPanY = 0;
+
+    const seatViewportEl = document.getElementById('seat-zoom-viewport');
+    const colTopTrackEl = document.getElementById('seat-col-top-track');
+    const colBottomTrackEl = document.getElementById('seat-col-bottom-track');
+    const rowLeftTrackEl = document.getElementById('seat-row-left-track');
+    const rowRightTrackEl = document.getElementById('seat-row-right-track');
+    const cellsClipEl = document.getElementById('seat-cells-clip');
+    const cellsTrackEl = document.getElementById('seat-cells-track');
+
+    function getCurrentHallLayout() {
+      const cap = (selectedShowtime && selectedShowtime.capacity) || 64;
+      return SEAT_LAYOUT_CONFIGS[cap] || SEAT_LAYOUT_CONFIGS[64];
+    }
+
+    function openSeatSelectionPage() {
+      selectedSeats = [];
+      zoomScale = 1.0;
+      zoomPanX = 0;
+      zoomPanY = 0;
+      renderSeatMatrix();
+      updateSeatSelectionUI();
+      goToPage('page-seat-selection');
+    }
+
+    function resetSeatZoom() {
+      zoomScale = 1.0;
+      zoomPanX = 0;
+      zoomPanY = 0;
+      applySeatGeometry();
+    }
+
+    function getScaledMetrics(layout) {
+      const cell = Math.round(layout.baseCell * zoomScale * 10) / 10;
+      const gap = Math.max(2, Math.round(layout.baseGap * zoomScale * 10) / 10);
+      const totalW = layout.colNumbers.length * cell + (layout.colNumbers.length - 1) * gap;
+      const totalH = layout.rows.length * cell + (layout.rows.length - 1) * gap;
+      return { cell, gap, totalW, totalH };
+    }
+
+    function clampSeatPan(metrics) {
+      const clipW = cellsClipEl ? cellsClipEl.clientWidth : 321;
+      const clipH = cellsClipEl ? cellsClipEl.clientHeight : 393;
+
+      const maxX = Math.max(0, (metrics.totalW - clipW) / 2);
+      const maxY = Math.max(0, (metrics.totalH - clipH) / 2);
+
+      zoomPanX = Math.max(-maxX, Math.min(maxX, zoomPanX));
+      zoomPanY = Math.max(-maxY, Math.min(maxY, zoomPanY));
+    }
+
+    // 依目前 zoomScale 與 zoomPanX/Y 計算格子尺寸與邊界，同步更新上下欄號、左右排號與座位矩陣
+    function applySeatGeometry() {
+      const layout = getCurrentHallLayout();
+      zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(zoomScale.toFixed(2))));
+      const metrics = getScaledMetrics(layout);
+      clampSeatPan(metrics);
+
+      const radius = Math.min(9, Math.max(4, Math.round(metrics.cell * 0.25)));
+      const seatFontSize = Math.min(14, Math.max(9, Math.round(metrics.cell * 0.42)));
+
+      // 同步上下欄號的寬度與間距（字體大小永遠維持 11px 不變）
+      [colTopTrackEl, colBottomTrackEl].forEach(track => {
+        track.style.gap = `${metrics.gap}px`;
+        track.style.transform = `translateX(${zoomPanX}px)`;
+        track.querySelectorAll('.seat-col-num').forEach(el => {
+          el.style.width = `${metrics.cell}px`;
+        });
+      });
+
+      // 同步左右排數字母的高度與間距（字體大小永遠維持 13.5px 不變）
+      [rowLeftTrackEl, rowRightTrackEl].forEach(track => {
+        track.style.gap = `${metrics.gap}px`;
+        track.style.transform = `translateY(${zoomPanY}px)`;
+        track.querySelectorAll('.seat-row-letter').forEach(el => {
+          el.style.height = `${metrics.cell}px`;
+        });
+      });
+
+      // 同步中間座位矩陣的真實寬高、間距與位移（已選座位跟著等比放大且完全清晰）
+      cellsTrackEl.style.gap = `${metrics.gap}px`;
+      cellsTrackEl.style.transform = `translate(${zoomPanX}px, ${zoomPanY}px)`;
+
+      cellsTrackEl.querySelectorAll('.seat-grid-row').forEach(rowEl => {
+        rowEl.style.gap = `${metrics.gap}px`;
+      });
+
+      cellsTrackEl.querySelectorAll('.seat-cell-btn').forEach(btn => {
+        btn.style.width = `${metrics.cell}px`;
+        btn.style.height = `${metrics.cell}px`;
+        btn.style.borderRadius = `${radius}px`;
+        btn.style.fontSize = `${seatFontSize}px`;
+      });
+    }
+
+    function renderSeatMatrix() {
+      const layout = getCurrentHallLayout();
+
+      // 1. 產生上下欄號列
+      const colHtml = layout.colNumbers
+        .map(num => `<span class="seat-col-num">${num}</span>`)
+        .join('');
+      colTopTrackEl.innerHTML = colHtml;
+      colBottomTrackEl.innerHTML = colHtml;
+
+      // 2. 產生左右排數列
+      const rowHtml = layout.rows
+        .map(r => `<span class="seat-row-letter">${r}</span>`)
+        .join('');
+      rowLeftTrackEl.innerHTML = rowHtml;
+      rowRightTrackEl.innerHTML = rowHtml;
+
+      // 3. 產生中間座位按鈕矩陣
+      cellsTrackEl.innerHTML = '';
+      layout.rows.forEach(rowLetter => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'seat-grid-row';
+
+        layout.colNumbers.forEach(colNum => {
+          const key = `${rowLetter}-${colNum}`;
+          const paddedNum = String(colNum).padStart(2, '0');
+          const label = `${rowLetter}排-${paddedNum}`;
+          const isOccupied = OCCUPIED_SEATS.has(key);
+          const isPicked = !isOccupied && selectedSeats.some(s => s.key === key);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `seat-cell-btn ${isOccupied ? 'occupied' : (isPicked ? 'selected' : '')}`;
+          btn.dataset.seatKey = key;
+          btn.setAttribute('aria-label', isOccupied ? `${label}（已售出）` : label);
+          if (isOccupied) {
+            btn.disabled = true;
+          }
+          btn.textContent = isPicked ? String(colNum) : '';
+
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (didGestureMove || isOccupied) return;
+            toggleSeatSelection(key, rowLetter, colNum, label);
+          });
+
+          rowEl.appendChild(btn);
+        });
+
+        cellsTrackEl.appendChild(rowEl);
+      });
+
+      applySeatGeometry();
+    }
+
+    
+    // 點擊切換單一座位選取狀態：已佔用座位不可選，且上限為票種總張數（maxSelectableSeats）
+    function toggleSeatSelection(key, rowLetter, colNum, label) {
+      if (OCCUPIED_SEATS.has(key)) {
+        return;
+      }
+
+      const existingIdx = selectedSeats.findIndex(s => s.key === key);
+
+      if (existingIdx !== -1) {
+        selectedSeats.splice(existingIdx, 1);
+      } else {
+        if (selectedSeats.length >= maxSelectableSeats) {
+          return;
+        }S
+        selectedSeats.push({ key, row: rowLetter, colNum, label });
+      }
+
+      syncSeatCellsVisual();
+      updateSeatSelectionUI();
+    }
+
+    function syncSeatCellsVisual() {
+      const pickedMap = new Map(selectedSeats.map(s => [s.key, s]));
+      cellsTrackEl.querySelectorAll('.seat-cell-btn').forEach(btn => {
+        const key = btn.dataset.seatKey;
+        const picked = pickedMap.get(key);
+        if (picked) {
+          btn.classList.add('selected');
+          btn.textContent = String(picked.colNum);
+        } else {
+          btn.classList.remove('selected');
+          btn.textContent = '';
+        }
+      });
+    }
+
+    // 更新可選/已選座位數文字、將已選座位依「排數 A-Z、同排座號由小到大」排序渲染成膠囊，並控制下一步按鈕狀態
+    function updateSeatSelectionUI() {
+      const pickedCount = selectedSeats.length;
+      const isComplete = maxSelectableSeats > 0 && pickedCount === maxSelectableSeats;
+
+      const availableEl = document.getElementById('seat-available-count');
+      const pickedEl = document.getElementById('seat-picked-count');
+      const chipsWrapEl = document.getElementById('seat-chips-wrap');
+      const nextBtnEl = document.getElementById('seat-next-btn');
+
+      availableEl.textContent = `可選座位數：${maxSelectableSeats}`;
+      pickedEl.textContent = `已選座位數：${pickedCount}`;
+      pickedEl.classList.toggle('complete', isComplete);
+
+      const sortedSeats = [...selectedSeats].sort((a, b) => {
+        if (a.row !== b.row) {
+          return a.row.localeCompare(b.row, 'en', { sensitivity: 'base' });
+        }
+        return Number(a.colNum) - Number(b.colNum);
+      });
+
+      chipsWrapEl.innerHTML = sortedSeats.map(seat => `
+        <button
+          type="button"
+          class="seat-chip-pill"
+          title="點擊取消${seat.label}"
+          onclick="toggleSeatSelection('${seat.key}', '${seat.row}', ${seat.colNum}, '${seat.label}')"
+        >${seat.label}</button>
+      `).join('');
+
+      nextBtnEl.classList.toggle('ready', isComplete);
+    }
+
+    // 雙指縮放＋單指拖曳支援（不呼叫 setPointerCapture，不干擾座位點擊）
+    let activePointers = new Map();
+    let initialPinchDist = null;
+    let initialPinchScale = 1.0;
+    let lastPanPoint = null;
+    let didGestureMove = false;
+
+    function getPointerDistance(p1, p2) {
+      return Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+    }
+
+    seatViewportEl.addEventListener('pointerdown', (e) => {
+      activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+      didGestureMove = false;
+
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        initialPinchDist = getPointerDistance(pts[0], pts[1]);
+        initialPinchScale = zoomScale;
+        lastPanPoint = null;
+      } else if (activePointers.size === 1) {
+        lastPanPoint = { x: e.clientX, y: e.clientY };
+      }
+    });
+
+    seatViewportEl.addEventListener('pointermove', (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+
+      if (activePointers.size === 2 && initialPinchDist) {
+        const pts = [...activePointers.values()];
+        const currentDist = getPointerDistance(pts[0], pts[1]);
+        if (currentDist > 0) {
+          didGestureMove = true;
+          zoomScale = initialPinchScale * (currentDist / initialPinchDist);
+          applySeatGeometry();
+        }
+      } else if (activePointers.size === 1 && lastPanPoint) {
+        const dx = e.clientX - lastPanPoint.x;
+        const dy = e.clientY - lastPanPoint.y;
+        if (Math.hypot(dx, dy) > 6) {
+          didGestureMove = true;
+          zoomPanX += dx;
+          zoomPanY += dy;
+          lastPanPoint = { x: e.clientX, y: e.clientY };
+          applySeatGeometry();
+        }
+      }
+    });
+
+    function handlePointerRelease(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) {
+        initialPinchDist = null;
+      }
+      if (activePointers.size === 1) {
+        const remaining = [...activePointers.values()][0];
+        lastPanPoint = { x: remaining.clientX, y: remaining.clientY };
+      } else {
+        lastPanPoint = null;
+      }
+      setTimeout(() => { didGestureMove = false; }, 0);
+    }
+
+    seatViewportEl.addEventListener('pointerup', handlePointerRelease);
+    seatViewportEl.addEventListener('pointercancel', handlePointerRelease);
+
+    // 桌機測試支援：滾輪縮放 + 鍵盤 +/-/0/方向鍵
+    seatViewportEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomScale += e.deltaY < 0 ? 0.15 : -0.15;
+      applySeatGeometry();
+    }, { passive: false });
+
+    document.addEventListener('keydown', (e) => {
+      const seatPageEl = document.getElementById('page-seat-selection');
+      if (!seatPageEl || !seatPageEl.classList.contains('active')) return;
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        zoomScale += 0.2;
+        applySeatGeometry();
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        zoomScale -= 0.2;
+        applySeatGeometry();
+      } else if (e.key === '0') {
+        e.preventDefault();
+        resetSeatZoom();
+      } else if (e.key === 'ArrowLeft') {
+        zoomPanX += 18;
+        applySeatGeometry();
+      } else if (e.key === 'ArrowRight') {
+        zoomPanX -= 18;
+        applySeatGeometry();
+      } else if (e.key === 'ArrowUp') {
+        zoomPanY += 18;
+        applySeatGeometry();
+      } else if (e.key === 'ArrowDown') {
+        zoomPanY -= 18;
+        applySeatGeometry();
+      }
+    });
+
+    function handleSeatNextStep() {
+      if (selectedSeats.length !== maxSelectableSeats || maxSelectableSeats <= 0) return;
+      console.log('已確認座位：', selectedSeats.map(s => s.label));
+    }
+
+    renderMovieOptions();
+    updateTicketSummary();
+    renderSeatMatrix();
+    updateSeatSelectionUI();
+  </script>
+</body>
+</html>
