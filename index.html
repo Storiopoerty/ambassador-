@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>國賓看電影 App 互動原型</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,11 +10,7 @@
 
   <style>
     /* ==========================================================================
-       1. 全域設計變數（色彩、尺寸與字型設定）
-          - --color-header-bg: 頂部深紫標題欄背景色 & 已選取項目文字色
-          - --color-ink: 一般主要文字與邊框深紫色
-          - --color-yellow: 黃色圓形按鈕主色（訂票入口 / 步驟下一步 / 票數加減圈）
-          - --color-placeholder: 未選擇時的淺灰提示字色
+       1. 全域設計變數（sRGB 回退 + Display P3 廣色域覆蓋）
        ========================================================================== */
     :root {
       --phone-width: 393px;          /* iPhone 16 畫布寬度 */
@@ -27,6 +23,21 @@
       --color-nav-bg: #EDEAF1;       /* 底部功能狀態欄淺紫灰底色 */
       --color-nav-inactive: #A8A3B3; /* 底部功能欄未選中圖示與文字淺灰色 */
       --color-unselected: #B6B2BE;   /* 下拉選單未選中選項淺灰色 */
+
+      --device-scale: 1;
+    }
+
+    @supports (color: color(display-p3 1 1 1)) {
+      :root {
+        --color-header-bg: color(display-p3 0.325 0.255 0.415);
+        --color-ink: color(display-p3 0.185 0.118 0.255);
+        --color-yellow: color(display-p3 0.965 0.725 0.035);
+        --color-gray-card: color(display-p3 0.878 0.878 0.878);
+        --color-placeholder: color(display-p3 0.535 0.562 0.610);
+        --color-nav-bg: color(display-p3 0.930 0.918 0.946);
+        --color-nav-inactive: color(display-p3 0.660 0.642 0.708);
+        --color-unselected: color(display-p3 0.715 0.700 0.745);
+      }
     }
 
     * {
@@ -39,31 +50,55 @@
 
     body {
       background-color: #26232C;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 20px;
+      padding: 16px;
+      overflow: hidden;
     }
 
     /* ==========================================================================
-       2. 手機外框容器（嚴格鎖定 393 × 852 px）
+       2. iPhone 16 外框容器（嚴格鎖定 393 × 852 px 畫布，外加金屬邊框與動態島）
        ========================================================================== */
     .phone-frame {
       width: var(--phone-width);
       height: var(--phone-height);
       background-color: #FFFFFF;
-      border: 1.5px solid #1C1C1C;
       position: relative;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border-radius: 48px;
+      border: 10px solid #0b0c0e;
+      outline: 2.5px solid #7d828a;
+      box-shadow:
+        0 0 0 4.5px #2c2f34,
+        0 0 0 6px rgba(255, 255, 255, 0.35),
+        0 24px 60px rgba(0, 0, 0, 0.45);
+      transform: scale(var(--device-scale, 1));
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 動態島（放在 .phone-frame 最上方，不影響內部 flex 排版） */
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 124px;
+      height: 36px;
+      border-radius: 999px;
+      background: #09090b;
+      z-index: 9999;
+      pointer-events: none;
+      box-shadow: inset -18px 0 0 -11px #09090b;
     }
 
     /* ==========================================================================
        3. 頁面切換容器
-          - 預設 .page 為隱藏（display: none），加上 .active 後顯示並佔滿底部導覽列以上高度
        ========================================================================== */
     .page {
       display: none;
@@ -80,7 +115,6 @@
 
     /* ==========================================================================
        4. 頂部深紫色標題欄
-          - 固定高度 110px，上方留出 50px 模擬手機狀態列/瀏海安全區，內含標題或返回按鈕
        ========================================================================== */
     .app-header {
       background-color: var(--color-header-bg);
@@ -187,8 +221,6 @@
 
     /* ==========================================================================
        6. 跑馬燈輪播大框
-          - 用 .carousel-track 水平排列多張 .carousel-slide，靠 translateX 切換
-          - 左右兩側 .tap-zone 負責點擊切上一張／下一張，右下 .carousel-dots 顯示目前頁數
        ========================================================================== */
     .carousel-box {
       width: 100%;
@@ -733,10 +765,7 @@
     }
 
     /* ==========================================================================
-       7-4. 訂票第二步：票種選擇頁面（一般票種 / 特殊票種）
-          - 上半部顯示電影海報、片名、上映日期、片長與標籤
-          - 中間切換一般/特殊票種卡片與 +/- 數量計數器
-          - 下方顯示總金額、張數、可展開的「詳情」明細面板與前往劃位按鈕
+       7-4. 訂票第二步：票種選擇頁面
        ========================================================================== */
     .ticket-type-content {
       flex: 1;
@@ -1004,7 +1033,6 @@
       display: block;
     }
 
-    /* 白色底部明細面板：固定佔 420px 高度，讓下方 ticket-bottom-bar 永遠完整留在畫面底部 */
     .ticket-detail-popover {
       display: none;
       position: absolute;
@@ -1177,7 +1205,7 @@
     }
 
     /* ==========================================================================
-       7-5. 訂票第三步：劃位作業頁面（真向量重排縮放、四邊排號/座號固定對齊不變形）
+       7-5. 訂票第三步：劃位作業頁面
        ========================================================================== */
     .seat-selection-content {
       flex: 1;
@@ -1205,10 +1233,11 @@
       flex-shrink: 0;
     }
 
-    /* 393 × 441 隱形邊界框：上/下欄號與左/右排號固定貼邊對齊，中間座位區純幾何縮放不模糊 */
     .seat-zoom-viewport {
-      width: 393px;
+      width: 100%;
+      max-width: 393px;
       height: 441px;
+      margin: 0 auto;
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
@@ -1220,7 +1249,6 @@
       background-color: #FFFFFF;
     }
 
-    /* 頂部與底部固定欄號列（字體大小永遠固定 11px，隨水平滑動同步對齊每一欄） */
     .seat-col-strip-row {
       height: 20px;
       display: flex;
@@ -1257,7 +1285,6 @@
       flex-shrink: 0;
     }
 
-    /* 中央主區域：左側固定排數字母 + 中間可縮放平移座位格 + 右側固定排數字母 */
     .seat-middle-band {
       flex: 1;
       display: flex;
@@ -1342,7 +1369,6 @@
       color: transparent;
       cursor: not-allowed;
     }
-    
 
     .seat-bottom-panel {
       flex: 1;
@@ -1465,7 +1491,7 @@
       display: flex;
       justify-content: space-around;
       align-items: center;
-      padding: 4px 8px 10px 8px;
+      padding: 4px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 8px;
       flex-shrink: 0;
       z-index: 20;
     }
@@ -1510,6 +1536,40 @@
 
     .nav-item:active {
       transform: scale(0.93);
+    }
+
+    /* ==========================================================================
+       10. 手機／窄螢幕開啟：移除外框與動態島，自動滿版自適應
+       ========================================================================== */
+    @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
+      html, body {
+        width: 100%;
+        height: 100%;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        overflow: hidden;
+      }
+
+      .phone-frame {
+        width: 100% !important;
+        height: 100dvh !important;
+        max-width: 100% !important;
+        max-height: 100dvh !important;
+        padding: 0 !important;
+        border: none !important;
+        outline: none !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+
+      .phone-frame::before {
+        display: none !important;
+        content: none !important;
+      }
     }
   </style>
 </head>
@@ -1823,7 +1883,6 @@
         <div class="seat-screen-bar">銀幕</div>
 
         <div class="seat-zoom-viewport" id="seat-zoom-viewport">
-          <!-- 頂部固定座位編號 -->
           <div class="seat-col-strip-row">
             <div class="seat-corner-spacer"></div>
             <div class="seat-col-strip-clip">
@@ -1832,7 +1891,6 @@
             <div class="seat-corner-spacer"></div>
           </div>
 
-          <!-- 中央左右固定排數 + 座位矩陣 -->
           <div class="seat-middle-band">
             <div class="seat-row-strip-clip">
               <div class="seat-row-strip-track" id="seat-row-left-track"></div>
@@ -1847,7 +1905,6 @@
             </div>
           </div>
 
-          <!-- 底部固定座位編號 -->
           <div class="seat-col-strip-row">
             <div class="seat-corner-spacer"></div>
             <div class="seat-col-strip-clip">
@@ -2072,7 +2129,6 @@
       });
     }
 
-    // 重設日期/場次、票種數量與已選座位（切換影院或電影時呼叫，避免殘留舊場次資料）
     function resetTimeAndTicketSelections() {
       selectedDate = null;
       selectedShowtime = null;
@@ -2086,7 +2142,6 @@
       updateTicketSummary();
     }
 
-    // 選擇影院：儲存至 localStorage 記住上次選擇；若更換影院則清空後續電影、時間與票種選擇
     function selectCinema(cinemaName) {
       const changed = selectedCinema !== cinemaName;
       selectedCinema = cinemaName;
@@ -2188,7 +2243,6 @@
     const movieScrollTrackEl = document.getElementById('movie-scroll-track');
     const movieScrollThumbEl = document.getElementById('movie-scroll-thumb');
 
-    // 格式化電影卡片顯示文字：片名較長時在標點或空白處斷成兩行，避免卡片擠爆
     function formatMovieCardDisplay(title) {
       const chars = [...title];
       if (chars.length <= 8) {
@@ -2225,7 +2279,6 @@
       };
     }
 
-    // 依搜尋關鍵字過濾片單並渲染下拉選項，完成後更新自訂捲軸位置
     function renderMovieOptions(keyword = '') {
       movieListEl.innerHTML = '';
       const trimmedKeyword = keyword.trim().toLowerCase();
@@ -2424,7 +2477,6 @@
       requestAnimationFrame(updateTimeScrollbar);
     }
 
-    // 選擇日期後先高亮該日期，1 秒後自動切換到同一時間下拉選單內的「選擇場次」步驟
     function selectDateOption(dateStr) {
       selectedDate = dateStr;
       selectedShowtime = null;
@@ -2603,7 +2655,6 @@
     };
     let maxSelectableSeats = 0;
 
-    // 進入票種選擇頁：載入電影海報/片長/標籤資料，重設票數與座位後切到一般票種
     function openTicketTypePage(movieTitle) {
       const meta = MOVIE_META_DB[movieTitle] || {
         releaseDate: '2026-12-18',
@@ -2681,7 +2732,6 @@
       updateTicketSummary();
     }
 
-    // 重新計算總張數、票價小計、手續費與合計金額，同步更新底部摘要與「詳情」明細面板
     function updateTicketSummary() {
       const allTickets = [...TICKET_CATALOG.general, ...TICKET_CATALOG.special];
       let totalCount = 0;
@@ -2791,9 +2841,7 @@
     }
 
     /* ==========================================================================
-       劃位作業：純向量格子重排縮放（100% 銳利不模糊、已選座位等比放大、四邊排號/欄號同步對齊）
-       - 依影廳座位數（64 / 128 / 240 席）決定排數字母與欄號排列
-       - 縮放或平移時動態調整格子寬高、間距與四邊排號/欄號軌道位移，保持對齊不變形
+       劃位作業：純向量格子重排縮放
        ========================================================================== */
     const SEAT_LAYOUT_CONFIGS = {
       64: {
@@ -2816,8 +2864,6 @@
       }
     };
 
-    
-    // 假裝固定已被他人劃走的座位（key 格式為 "排數-座號"）
     const OCCUPIED_SEATS = new Set([
       'D-1',
       'D-2'
@@ -2880,7 +2926,6 @@
       zoomPanY = Math.max(-maxY, Math.min(maxY, zoomPanY));
     }
 
-    // 依目前 zoomScale 與 zoomPanX/Y 計算格子尺寸與邊界，同步更新上下欄號、左右排號與座位矩陣
     function applySeatGeometry() {
       const layout = getCurrentHallLayout();
       zoomScale = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Number(zoomScale.toFixed(2))));
@@ -2890,7 +2935,6 @@
       const radius = Math.min(9, Math.max(4, Math.round(metrics.cell * 0.25)));
       const seatFontSize = Math.min(14, Math.max(9, Math.round(metrics.cell * 0.42)));
 
-      // 同步上下欄號的寬度與間距（字體大小永遠維持 11px 不變）
       [colTopTrackEl, colBottomTrackEl].forEach(track => {
         track.style.gap = `${metrics.gap}px`;
         track.style.transform = `translateX(${zoomPanX}px)`;
@@ -2899,7 +2943,6 @@
         });
       });
 
-      // 同步左右排數字母的高度與間距（字體大小永遠維持 13.5px 不變）
       [rowLeftTrackEl, rowRightTrackEl].forEach(track => {
         track.style.gap = `${metrics.gap}px`;
         track.style.transform = `translateY(${zoomPanY}px)`;
@@ -2908,7 +2951,6 @@
         });
       });
 
-      // 同步中間座位矩陣的真實寬高、間距與位移（已選座位跟著等比放大且完全清晰）
       cellsTrackEl.style.gap = `${metrics.gap}px`;
       cellsTrackEl.style.transform = `translate(${zoomPanX}px, ${zoomPanY}px)`;
 
@@ -2927,21 +2969,18 @@
     function renderSeatMatrix() {
       const layout = getCurrentHallLayout();
 
-      // 1. 產生上下欄號列
       const colHtml = layout.colNumbers
         .map(num => `<span class="seat-col-num">${num}</span>`)
         .join('');
       colTopTrackEl.innerHTML = colHtml;
       colBottomTrackEl.innerHTML = colHtml;
 
-      // 2. 產生左右排數列
       const rowHtml = layout.rows
         .map(r => `<span class="seat-row-letter">${r}</span>`)
         .join('');
       rowLeftTrackEl.innerHTML = rowHtml;
       rowRightTrackEl.innerHTML = rowHtml;
 
-      // 3. 產生中間座位按鈕矩陣
       cellsTrackEl.innerHTML = '';
       layout.rows.forEach(rowLetter => {
         const rowEl = document.createElement('div');
@@ -2979,8 +3018,6 @@
       applySeatGeometry();
     }
 
-    
-    // 點擊切換單一座位選取狀態：已佔用座位不可選，且上限為票種總張數（maxSelectableSeats）
     function toggleSeatSelection(key, rowLetter, colNum, label) {
       if (OCCUPIED_SEATS.has(key)) {
         return;
@@ -3016,7 +3053,6 @@
       });
     }
 
-    // 更新可選/已選座位數文字、將已選座位依「排數 A-Z、同排座號由小到大」排序渲染成膠囊，並控制下一步按鈕狀態
     function updateSeatSelectionUI() {
       const pickedCount = selectedSeats.length;
       const isComplete = maxSelectableSeats > 0 && pickedCount === maxSelectableSeats;
@@ -3049,7 +3085,6 @@
       nextBtnEl.classList.toggle('ready', isComplete);
     }
 
-    // 雙指縮放＋單指拖曳支援（不呼叫 setPointerCapture，不干擾座位點擊）
     let activePointers = new Map();
     let initialPinchDist = null;
     let initialPinchScale = 1.0;
@@ -3116,7 +3151,6 @@
     seatViewportEl.addEventListener('pointerup', handlePointerRelease);
     seatViewportEl.addEventListener('pointercancel', handlePointerRelease);
 
-    // 桌機測試支援：滾輪縮放 + 鍵盤 +/-/0/方向鍵
     seatViewportEl.addEventListener('wheel', (e) => {
       e.preventDefault();
       zoomScale += e.deltaY < 0 ? 0.15 : -0.15;
@@ -3159,6 +3193,42 @@
       console.log('已確認座位：', selectedSeats.map(s => s.label));
     }
 
+    // 桌面版自動縮放 iPhone 16 外框；手機版自動取消縮放並滿版顯示
+    (function fitDeviceStage() {
+      const phoneFrame = document.getElementById('phone-frame');
+      if (!phoneFrame) return;
+
+      const baseWidth = 393 + 32;  // 393px + 兩側邊框與陰影緩衝
+      const baseHeight = 852 + 32; // 852px + 上下邊框與陰影緩衝
+
+      const applyScale = () => {
+        const isMobile =
+          window.matchMedia('(max-width: 768px) and (pointer: coarse)').matches ||
+          window.matchMedia('(max-width: 520px)').matches;
+
+        if (isMobile) {
+          document.documentElement.style.setProperty('--device-scale', '1');
+          phoneFrame.style.transform = 'none';
+          return;
+        }
+
+        const availW = Math.max(window.innerWidth - 32, 280);
+        const availH = Math.max(window.innerHeight - 32, 420);
+        const scale = Math.min(availW / baseWidth, availH / baseHeight, 1.0);
+        const finalScale = Math.max(scale, 0.35);
+
+        document.documentElement.style.setProperty('--device-scale', String(finalScale));
+        phoneFrame.style.transform = `scale(${finalScale})`;
+      };
+
+      applyScale();
+      window.addEventListener('resize', applyScale, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', applyScale, { passive: true });
+      }
+    })();
+
+    // 初始化
     renderMovieOptions();
     updateTicketSummary();
     renderSeatMatrix();
