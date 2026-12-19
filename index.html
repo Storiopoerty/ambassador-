@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>國賓看電影 App 互動原型</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -10,7 +10,11 @@
 
   <style>
     /* ==========================================================================
-       1. 全域設計變數（sRGB 回退 + Display P3 廣色域覆蓋）
+       1. 全域設計變數（色彩、尺寸與字型設定）
+          - --color-header-bg: 頂部深紫標題欄背景色 & 已選取項目文字色
+          - --color-ink: 一般主要文字與邊框深紫色
+          - --color-yellow: 黃色圓形按鈕主色（訂票入口 / 步驟下一步 / 票數加減圈）
+          - --color-placeholder: 未選擇時的淺灰提示字色
        ========================================================================== */
     :root {
       --phone-width: 393px;          /* iPhone 16 畫布寬度 */
@@ -23,8 +27,13 @@
       --color-nav-bg: #EDEAF1;       /* 底部功能狀態欄淺紫灰底色 */
       --color-nav-inactive: #A8A3B3; /* 底部功能欄未選中圖示與文字淺灰色 */
       --color-unselected: #B6B2BE;   /* 下拉選單未選中選項淺灰色 */
+    }
 
+    /* Display P3 廣色域覆蓋（不支援的螢幕會自動保留上方 sRGB 色票） */
+    :root {
       --device-scale: 1;
+      --frame-pad: 14px;
+      --bezel-thickness: 10px;
     }
 
     @supports (color: color(display-p3 1 1 1)) {
@@ -50,16 +59,18 @@
 
     body {
       background-color: #26232C;
+      width: 100vw;
+      height: 100dvh;
       min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      place-items: center;
       overflow: hidden;
     }
 
     /* ==========================================================================
-       2. iPhone 16 外框容器（嚴格鎖定 393 × 852 px 畫布，外加金屬邊框與動態島）
+       2. 手機外框容器（嚴格鎖定 393 × 852 px）
        ========================================================================== */
     .phone-frame {
       width: var(--phone-width);
@@ -81,7 +92,7 @@
       flex-shrink: 0;
     }
 
-    /* 動態島（放在 .phone-frame 最上方，不影響內部 flex 排版） */
+    /* 動態島 */
     .phone-frame::before {
       content: "";
       position: absolute;
@@ -103,10 +114,26 @@
     .page {
       display: none;
       flex-direction: column;
-      flex: 1;
-      height: calc(100% - 78px);
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
       background-color: #FFFFFF;
       position: relative;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .bottom-nav {
+      height: 78px;
+      min-height: 78px;
+      background-color: var(--color-nav-bg);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 8px;
+      flex-shrink: 0;
+      overflow: visible;
+      z-index: 30;
     }
 
     .page.active {
@@ -156,31 +183,62 @@
     /* ==========================================================================
        5. 首頁內容區塊
        ========================================================================== */
-    .home-content {
-      flex: 1;
-      padding: 36px 35px 18px 35px;
-      display: flex;
-      flex-direction: column;
-      overflow-y: auto;
+    #page-home .home-content {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      touch-action: none;
     }
 
-    .home-content::-webkit-scrollbar {
-      display: none;
-    }
-
-    .booking-entry-card {
-      width: calc(100% - 10px);
-      align-self: center;
+    #page-home .booking-entry-card {
+      position: absolute;
+      top: 137px;
+      left: 40px;
+      width: 313px;
       height: 60px;
-      border: 1.5px solid var(--color-ink);
+      margin: 0;
+      padding: 0 24px 0 36px;
+      border: 2.2px solid var(--color-ink);
       border-radius: 30px;
       background-color: #FFFFFF;
-      padding: 0 44px 0 48px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
-      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    #page-home .section-title:nth-of-type(1) {
+      position: absolute;
+      top: 221px;
+      left: 40px;
+      margin: 0;
+    }
+
+    #page-home #carousel-hot {
+      position: absolute;
+      top: 251px;
+      left: 40px;
+      width: 313px;
+      height: 196px;
+      margin: 0;
+    }
+
+    #page-home .section-title:nth-of-type(2) {
+      position: absolute;
+      top: 471px;
+      left: 40px;
+      margin: 0;
+    }
+
+    #page-home #carousel-event {
+      position: absolute;
+      top: 501px;
+      left: 40px;
+      width: 313px;
+      height: 196px;
+      margin: 0;
     }
 
     .booking-entry-title {
@@ -309,13 +367,8 @@
       cursor: pointer;
     }
 
-    .tap-zone.left {
-      left: 0;
-    }
-
-    .tap-zone.right {
-      right: 0;
-    }
+    .tap-zone.left { left: 0; }
+    .tap-zone.right { right: 0; }
 
     .carousel-dots {
       position: absolute;
@@ -386,13 +439,8 @@
       pointer-events: none;
     }
 
-    .selector-card.disabled .selector-label {
-      color: #6E627D;
-    }
-
-    .selector-card.disabled .selector-value.placeholder {
-      color: #9DA4B0;
-    }
+    .selector-card.disabled .selector-label { color: #6E627D; }
+    .selector-card.disabled .selector-value.placeholder { color: #9DA4B0; }
 
     .selector-label {
       font-size: 16px;
@@ -446,14 +494,8 @@
     }
 
     @keyframes dropdownFadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(-6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .cinema-list {
@@ -473,17 +515,9 @@
       transition: color 0.15s ease, transform 0.1s ease;
     }
 
-    .option-item:hover {
-      color: #8E899B;
-    }
-
-    .option-item:active {
-      transform: translateX(3px);
-    }
-
-    .option-item.selected {
-      color: var(--color-header-bg);
-    }
+    .option-item:hover { color: #8E899B; }
+    .option-item:active { transform: translateX(3px); }
+    .option-item.selected { color: var(--color-header-bg); }
 
     /* ==========================================================================
        7-2. 「選擇電影」下拉選單
@@ -563,9 +597,7 @@
       flex-shrink: 0;
     }
 
-    .search-clear-btn.visible {
-      display: flex;
-    }
+    .search-clear-btn.visible { display: flex; }
 
     .movie-list-wrapper {
       flex: 1;
@@ -586,9 +618,7 @@
       scrollbar-width: none;
     }
 
-    .movie-list::-webkit-scrollbar {
-      display: none;
-    }
+    .movie-list::-webkit-scrollbar { display: none; }
 
     .movie-empty-tip {
       font-size: 15px;
@@ -669,9 +699,7 @@
       transition: opacity 0.15s ease;
     }
 
-    .time-back-btn:active {
-      opacity: 0.6;
-    }
+    .time-back-btn:active { opacity: 0.6; }
 
     .time-list-wrapper {
       flex: 1;
@@ -691,9 +719,7 @@
       scrollbar-width: none;
     }
 
-    .time-pill-list::-webkit-scrollbar {
-      display: none;
-    }
+    .time-pill-list::-webkit-scrollbar { display: none; }
 
     .time-pill-item {
       width: 100%;
@@ -713,9 +739,7 @@
       transition: background-color 0.15s ease, transform 0.1s ease;
     }
 
-    .time-pill-item:active {
-      transform: scale(0.99);
-    }
+    .time-pill-item:active { transform: scale(0.99); }
 
     .time-pill-item.selected {
       background-color: #EDEAF1;
@@ -745,23 +769,12 @@
       animation: nextBtnPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .booking-next-btn:hover {
-      filter: brightness(0.97);
-    }
-
-    .booking-next-btn:active {
-      transform: scale(0.93);
-    }
+    .booking-next-btn:hover { filter: brightness(0.97); }
+    .booking-next-btn:active { transform: scale(0.93); }
 
     @keyframes nextBtnPopIn {
-      from {
-        opacity: 0;
-        transform: scale(0.82);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(0.82); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     /* ==========================================================================
@@ -769,24 +782,22 @@
        ========================================================================== */
     .ticket-type-content {
       flex: 1;
-      padding: 26px 22px 20px 22px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow: hidden;
+      padding: 0; /* 拿掉外框留白，避免遮罩展開時四周露出紫灰色 */
+      display: flex; /* 直向排列上方內容與下方總金額列 */
+      flex-direction: column; /* 上下堆疊 */
+      position: relative; /* 讓明細面板與遮罩以此框為定位基準 */
+      overflow: hidden; /* 裁切超出框內的內容 */
     }
 
     .ticket-scroll-area {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 12px;
+      flex: 1; /* 吃掉扣掉底部列後剩下的高度 */
+      overflow-y: auto; /* 票種卡片太多時可上下捲動 */
+      display: flex; /* 直向排海報、分頁與票卡 */
+      flex-direction: column; /* 上下堆疊 */
+      padding: 26px 22px 12px 22px; /* 把原本外框的左右與上方留白補回這裡 */
     }
 
-    .ticket-scroll-area::-webkit-scrollbar {
-      display: none;
-    }
+    .ticket-scroll-area::-webkit-scrollbar { display: none; }
 
     .ticket-movie-hero {
       display: flex;
@@ -837,9 +848,7 @@
       margin-bottom: 14px;
     }
 
-    .ticket-movie-meta strong {
-      font-weight: 700;
-    }
+    .ticket-movie-meta strong { font-weight: 700; }
 
     .ticket-movie-tags {
       font-size: 13px;
@@ -871,9 +880,7 @@
       transition: color 0.15s ease;
     }
 
-    .ticket-tab-btn.active {
-      color: var(--color-ink);
-    }
+    .ticket-tab-btn.active { color: var(--color-ink); }
 
     .ticket-card-list {
       display: flex;
@@ -964,14 +971,15 @@
     }
 
     .ticket-bottom-bar {
-      padding: 12px 4px 4px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      position: relative;
-      flex-shrink: 0;
-      background-color: #FFFFFF;
-      z-index: 24;
+      width: 100%; /* 撐滿左右寬度，不露遮罩 */
+      padding: 12px 22px 20px 26px; /* 白底內縮留白，完整包住文字與圓鈕 */
+      display: flex; /* 左右橫排 */
+      justify-content: space-between; /* 左金額、右按鈕分兩側 */
+      align-items: flex-end; /* 底部對齊 */
+      position: relative; /* 配合 z-index 疊層 */
+      flex-shrink: 0; /* 不被壓縮高度 */
+      background-color: #FFFFFF; /* 純白底色遮住下半部遮罩 */
+      z-index: 24; /* 蓋住遮罩與明細底邊，但低於功能欄（30） */
     }
 
     .ticket-summary-box {
@@ -1013,13 +1021,8 @@
       padding: 0;
     }
 
-    .ticket-detail-toggle svg {
-      transition: transform 0.2s ease;
-    }
-
-    .ticket-detail-toggle.open svg {
-      transform: rotate(180deg);
-    }
+    .ticket-detail-toggle svg { transition: transform 0.2s ease; }
+    .ticket-detail-toggle.open svg { transform: rotate(180deg); }
 
     .ticket-detail-backdrop {
       display: none;
@@ -1029,24 +1032,22 @@
       z-index: 16;
     }
 
-    .ticket-detail-backdrop.open {
-      display: block;
-    }
+    .ticket-detail-backdrop.open { display: block; }
 
     .ticket-detail-popover {
-      display: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 84px;
-      height: 365px;
-      background-color: #FFFFFF;
-      border-radius: 28px 28px 0 0;
-      padding: 14px 32px 14px 32px;
-      box-shadow: 0 -8px 24px rgba(45, 27, 66, 0.16);
-      z-index: 20;
-      color: var(--color-ink);
-      flex-direction: column;
+      display: none; /* 預設隱藏 */
+      position: absolute; /* 浮在票種頁上方 */
+      left: 0; /* 貼齊左邊 */
+      right: 0; /* 貼齊右邊 */
+      bottom: 92px; /* 接在下方白色總金額列上方，不留縫 */
+      height: 365px; /* 明細面板高度 */
+      background-color: #FFFFFF; /* 純白底色 */
+      border-radius: 28px 28px 0 0; /* 只做左上、右上圓角 */
+      padding: 14px 32px 14px 32px; /* 面板內部文字留白 */
+      box-shadow: 0 -8px 24px rgba(45, 27, 66, 0.16); /* 往上投射陰影 */
+      z-index: 20; /* 在遮罩（16）之上、底部白條（24）之下 */
+      color: var(--color-ink); /* 深紫字色 */
+      flex-direction: column; /* 內容上下排列 */
     }
 
     .ticket-detail-popover.open {
@@ -1055,14 +1056,8 @@
     }
 
     @keyframes detailSheetUp {
-      from {
-        opacity: 0;
-        transform: translateY(16px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .detail-sheet-handle {
@@ -1093,9 +1088,7 @@
       scrollbar-width: none;
     }
 
-    .detail-item-list::-webkit-scrollbar {
-      display: none;
-    }
+    .detail-item-list::-webkit-scrollbar { display: none; }
 
     .detail-item-row {
       display: flex;
@@ -1146,15 +1139,8 @@
       color: var(--color-ink);
     }
 
-    .detail-summary-row .val-purple {
-      color: #6B5D7B;
-      font-size: 15.5px;
-    }
-
-    .detail-summary-row .val-yellow {
-      color: var(--color-yellow);
-      font-size: 16px;
-    }
+    .detail-summary-row .val-purple { color: #6B5D7B; font-size: 15.5px; }
+    .detail-summary-row .val-yellow { color: var(--color-yellow); font-size: 16px; }
 
     .ticket-next-btn {
       width: 60px;
@@ -1171,14 +1157,8 @@
       flex-shrink: 0;
     }
 
-    .ticket-next-btn.disabled {
-      opacity: 0.4;
-      pointer-events: none;
-    }
-
-    .ticket-next-btn:active {
-      transform: scale(0.93);
-    }
+    .ticket-next-btn.disabled { opacity: 0.4; pointer-events: none; }
+    .ticket-next-btn:active { transform: scale(0.93); }
 
     .ticket-close-detail-btn {
       display: none;
@@ -1196,29 +1176,25 @@
       transition: transform 0.15s ease;
     }
 
-    .ticket-close-detail-btn.open {
-      display: flex;
-    }
-
-    .ticket-close-detail-btn:active {
-      transform: scale(0.92);
-    }
+    .ticket-close-detail-btn.open { display: flex; }
+    .ticket-close-detail-btn:active { transform: scale(0.92); }
 
     /* ==========================================================================
        7-5. 訂票第三步：劃位作業頁面
        ========================================================================== */
     .seat-selection-content {
       flex: 1;
-      padding: 20px 0 14px 0;
+      padding: 20px 0 12px 0;
       display: flex;
       flex-direction: column;
+      align-items: center;
       position: relative;
       overflow: hidden;
       background-color: #FFFFFF;
     }
 
     .seat-screen-bar {
-      width: calc(100% - 76px);
+      width: 317px;
       height: 28px;
       margin: 0 auto 12px auto;
       background-color: #DFDCE4;
@@ -1234,15 +1210,16 @@
     }
 
     .seat-zoom-viewport {
-      width: 100%;
-      max-width: 393px;
-      height: 441px;
+      width: 393px;
+      max-width: 100%;
+      height: 430px;
       margin: 0 auto;
       position: relative;
       overflow: hidden;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
+      align-items: stretch;
       padding: 4px 12px;
       touch-action: none;
       user-select: none;
@@ -1250,21 +1227,21 @@
     }
 
     .seat-col-strip-row {
+      width: 100%;
       height: 20px;
       display: flex;
       align-items: center;
+      justify-content: center;
       flex-shrink: 0;
       background-color: #FFFFFF;
       z-index: 6;
     }
 
-    .seat-corner-spacer {
-      width: 24px;
-      flex-shrink: 0;
-    }
+    .seat-corner-spacer { width: 24px; flex-shrink: 0; }
 
     .seat-col-strip-clip {
       flex: 1;
+      min-width: 0;
       overflow: hidden;
       display: flex;
       justify-content: center;
@@ -1286,9 +1263,13 @@
     }
 
     .seat-middle-band {
+      width: 100%;
       flex: 1;
+      min-height: 0;
       display: flex;
       align-items: stretch;
+      justify-content: center;
+      gap: 0;
       overflow: hidden;
       position: relative;
     }
@@ -1325,6 +1306,7 @@
 
     .seat-cells-clip {
       flex: 1;
+      min-width: 0;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -1370,9 +1352,11 @@
       cursor: not-allowed;
     }
 
+    /* 底部操作列：固定位置，左下每橫排 3 個座位標籤，右下固定「下一步」按鈕 */
     .seat-bottom-panel {
+      width: 100%;
       flex: 1;
-      padding: 6px 26px 8px 26px;
+      padding: 8px 20px 10px 20px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -1382,68 +1366,69 @@
     }
 
     .seat-status-header {
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       font-size: 15px;
       font-weight: 700;
       line-height: 1.3;
     }
 
-    .seat-available-text {
-      color: var(--color-ink);
-    }
-
-    .seat-picked-text {
-      color: var(--color-yellow);
-      transition: color 0.15s ease;
-    }
-
-    .seat-picked-text.complete {
-      color: var(--color-header-bg);
-    }
+    .seat-available-text { color: var(--color-ink); }
+    .seat-picked-text { color: var(--color-yellow); transition: color 0.15s ease; }
+    .seat-picked-text.complete { color: var(--color-header-bg); }
 
     .seat-bottom-main {
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 10px;
-      min-height: 64px;
+      gap: 12px;
+      height: 76px;
+      flex-shrink: 0;
     }
 
+    /* 左下角：固定每橫排 3 個 */
     .seat-chips-wrap {
-      flex: 1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      align-content: flex-end;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-height: 76px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-content: flex-start;
+      scrollbar-width: none;
     }
+
+    .seat-chips-wrap::-webkit-scrollbar { display: none; }
 
     .seat-chip-pill {
+      width: 100%;
       height: 34px;
-      padding: 0 18px;
+      padding: 0 6px;
       border: 1.4px solid var(--color-ink);
       border-radius: 17px;
       background-color: #FFFFFF;
       color: var(--color-ink);
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      white-space: nowrap;
       cursor: pointer;
       transition: background-color 0.12s ease, transform 0.1s ease;
     }
 
-    .seat-chip-pill:hover {
-      background-color: #F6F3FA;
-    }
+    .seat-chip-pill:hover { background-color: #F6F3FA; }
+    .seat-chip-pill:active { transform: scale(0.95); }
 
-    .seat-chip-pill:active {
-      transform: scale(0.95);
-    }
-
+    /* 右下角：固定位置與尺寸 */
     .seat-next-btn {
+      flex: 0 0 60px;
       width: 60px;
       height: 60px;
       border-radius: 50%;
@@ -1455,7 +1440,6 @@
       cursor: pointer;
       opacity: 0.42;
       pointer-events: none;
-      flex-shrink: 0;
       box-shadow: 0 6px 16px rgba(45, 27, 66, 0.12);
       transition: opacity 0.18s ease, transform 0.15s ease;
     }
@@ -1465,8 +1449,388 @@
       pointer-events: auto;
     }
 
-    .seat-next-btn.ready:active {
-      transform: scale(0.93);
+    .seat-next-btn.ready:active { transform: scale(0.93); }
+
+/* ==========================================================================
+       7-6. 訂票第四步：餐點選擇頁面（折疊菜單 / 85×92 空白圖框 / 已選餐點明細）
+       ========================================================================== */
+    /* 整個餐點頁主容器：不留外框 padding，避免點開明細遮罩時四周露邊 */
+    .food-selection-content {
+      flex: 1;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+
+    /* 上方分頁列（菜單 / 歷史訂單） */
+    .food-tabs {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 20px 24px 12px 24px;
+      flex-shrink: 0;
+    }
+
+    .food-tab-btn {
+      background: none;
+      border: none;
+      font-size: 17px;
+      font-weight: 700;
+      color: #B4B8C2;
+      cursor: pointer;
+      padding: 4px 12px;
+      transition: color 0.15s ease;
+    }
+
+    .food-tab-btn.active {
+      color: var(--color-ink);
+    }
+
+    /* 中間可捲動的菜單列表區 */
+    .food-scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-gutter: stable; /* 預留捲軸空間，展開/收合時欄位寬度完全不會跳動 */
+      padding: 4px 16px 16px 20px; /* 右邊少 4px 補償捲軸寬度，讓視覺左右對稱 */
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .food-scroll-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .food-scroll-area::-webkit-scrollbar-thumb {
+      background: #DFDCE4;
+      border-radius: 99px;
+    }
+
+    /* 單一分類折疊卡片（外層） */
+    .food-category-box {
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    /* 分類標題列（淺紫灰膠囊，點右方箭頭展開/收合） */
+    .food-category-header {
+      width: 100%;
+      height: 54px;
+      border: 1.2px solid #9E95AA;
+      border-radius: 27px;
+      background-color: #F0ECF5;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .food-category-arrow {
+      width: 18px;
+      height: 18px;
+      stroke: var(--color-ink);
+      fill: none;
+      stroke-width: 1.8;
+      transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1); /* 箭頭與展開同步 500ms 轉動 */
+    }
+
+    /* 展開時箭頭朝上 */
+    .food-category-box.open .food-category-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* 折疊外層：用 grid-template-rows 從 0fr 滑順展開到 1fr，時長 500ms */
+    .food-items-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 500ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 500ms ease;
+    }
+
+    .food-category-box.open .food-items-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    /* 折疊內層：必須設 min-height: 0 與 overflow: hidden，動畫才能平滑收合 */
+    .food-items-collapse-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* 分類展開後的品項列表（由外層 collapse 控制開合，不再用 display: none） */
+    .food-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px 0 6px 0; /* 左右改 0，讓品名左緣對齊上方分類框，右邊圖片也貼齊框線 */
+    }
+
+    /* 單一品項一列：左邊文字（含統一 X 價格）＋中間加減＋右邊 85×92 圖片空框 */
+    .food-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .food-item-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* 左邊品名、右邊價格固定對齊同一個 X 座標 */
+    .food-item-title-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between; /* 品名靠左、價格靠右貼齊同一垂直線 */
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .food-item-price {
+      flex-shrink: 0;
+      min-width: 34px; /* 預留三位數寬度，299 / 85 個位數也會對齊 */
+      text-align: right;
+      font-variant-numeric: tabular-nums; /* 等寬數字，對齊更整齊 */
+    }
+
+    .food-item-desc {
+      font-size: 12px;
+      font-weight: 500;
+      color: #5C5368;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    /* 中間的數量加減區（左減 −、中數字、右加 +） */
+    .food-stepper {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    /* 菜單圖片預留格：嚴格照規格 85 × 92 px、圓角 10px、空著不放圖 */
+    .food-item-img-placeholder {
+      width: 85px;
+      height: 92px;
+      border-radius: 10px;
+      background-color: #C8C8C8;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       歷史訂單區塊樣式（最多 10 筆、可下拉捲動、展開動畫 500ms）
+       ========================================================================== */
+    .food-history-area {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-gutter: stable; /* 預留捲軸空間，展開/收合時卡片寬度不跳動 */
+      padding: 4px 16px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .food-history-area::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .food-history-area::-webkit-scrollbar-thumb {
+      background: #DFDCE4;
+      border-radius: 99px;
+    }
+
+    /* 上方提示字：僅記錄最近10筆訂單 */
+    .food-history-note {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-ink);
+      padding-left: 2px;
+      margin-bottom: 2px;
+    }
+
+    /* 單筆歷史訂單卡片 */
+    .history-order-card {
+      width: 100%;
+      border: 1.2px solid #9E95AA;
+      border-radius: 22px;
+      background-color: #FFFFFF;
+      padding: 16px 18px;
+      flex-shrink: 0;
+    }
+
+    /* 卡片上半部：左摘要文字、右箭頭＋再次訂購 */
+    .history-order-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .history-order-summary {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-order-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-order-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: #868E9B;
+    }
+
+    .history-order-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .history-toggle-btn {
+      background: none;
+      border: none;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .history-toggle-arrow {
+      width: 18px;
+      height: 18px;
+      stroke: var(--color-ink);
+      fill: none;
+      stroke-width: 1.8;
+      transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .history-order-card.open .history-toggle-arrow {
+      transform: rotate(180deg);
+    }
+
+    .history-reorder-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-ink);
+      cursor: pointer;
+      white-space: nowrap;
+      padding: 4px 2px;
+    }
+
+    .history-reorder-btn:active {
+      opacity: 0.6;
+    }
+
+    /* 展開明細：使用與菜單相同的 500ms 緩慢舒展動畫 */
+    .history-order-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 500ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 500ms ease;
+    }
+
+    .history-order-card.open .history-order-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .history-order-collapse-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .history-order-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #DFDCE4;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-empty-tip {
+      color: var(--color-placeholder);
+      font-size: 15px;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    /* 點擊「詳情」時的半透明背景遮罩 */
+    .food-detail-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background-color: rgba(45, 27, 66, 0.36);
+      z-index: 16;
+    }
+
+    .food-detail-backdrop.open {
+      display: block;
+    }
+
+    /* 白色「已選餐點明細」彈出面板：貼齊左右、接在底部白條上方 */
+    .food-detail-popover {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 92px;
+      height: 365px;
+      background-color: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      padding: 14px 32px 14px 32px;
+      box-shadow: 0 -8px 24px rgba(45, 27, 66, 0.16);
+      z-index: 20;
+      color: var(--color-ink);
+      flex-direction: column;
+    }
+
+    .food-detail-popover.open {
+      display: flex;
+      animation: detailSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 底部白色金額列：滿版鋪平不露遮罩，不擋下方功能導覽列（30） */
+    .food-bottom-bar {
+      width: 100%;
+      padding: 12px 22px 20px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      position: relative;
+      flex-shrink: 0;
+      background-color: #FFFFFF;
+      z-index: 24;
     }
 
     /* ==========================================================================
@@ -1485,17 +1849,6 @@
     /* ==========================================================================
        9. 底部功能狀態欄
        ========================================================================== */
-    .bottom-nav {
-      height: 78px;
-      background-color: var(--color-nav-bg);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 4px 8px calc(10px + env(safe-area-inset-bottom, 0px)) 8px;
-      flex-shrink: 0;
-      z-index: 20;
-    }
-
     .nav-item {
       background: none;
       border: none;
@@ -1526,21 +1879,11 @@
       letter-spacing: 0.5px;
     }
 
-    .nav-item.active {
-      color: var(--color-header-bg);
-    }
+    .nav-item.active { color: var(--color-header-bg); }
+    .nav-item.active span { font-weight: 700; }
+    .nav-item:active { transform: scale(0.93); }
 
-    .nav-item.active span {
-      font-weight: 700;
-    }
-
-    .nav-item:active {
-      transform: scale(0.93);
-    }
-
-    /* ==========================================================================
-       10. 手機／窄螢幕開啟：移除外框與動態島，自動滿版自適應
-       ========================================================================== */
+    /* 手機／窄螢幕開啟：移除外框與動態島，自動滿版自適應 */
     @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
       html, body {
         width: 100%;
@@ -1552,6 +1895,19 @@
         overflow: hidden;
       }
 
+      .iphone16-stage {
+        padding: 0;
+        min-height: 100dvh;
+        align-items: stretch;
+      }
+
+      .iphone16-scale-wrap {
+        width: 100% !important;
+        height: 100dvh !important;
+        transform: none !important;
+      }
+
+      .iphone16-frame,
       .phone-frame {
         width: 100% !important;
         height: 100dvh !important;
@@ -1566,10 +1922,171 @@
         transform: none !important;
       }
 
-      .phone-frame::before {
+      .iphone16-frame::before,
+      .iphone16-frame::after,
+      .iphone16-island,
+      .phone-frame::before,
+      .phone-frame::after {
         display: none !important;
         content: none !important;
       }
+
+      #page-home .home-content {
+        padding: 24px 24px 16px;
+        overflow: hidden;
+      }
+
+      #page-home .booking-entry-card,
+      #page-home .section-title,
+      #page-home #carousel-hot,
+      #page-home #carousel-event {
+        position: static;
+        width: 100%;
+        left: auto;
+        top: auto;
+      }
+
+      #page-home .booking-entry-card {
+        height: 60px;
+        margin-bottom: 20px;
+      }
+
+      #page-home .section-title { margin-bottom: 10px; }
+
+      #page-home #carousel-hot,
+      #page-home #carousel-event {
+        height: 200px;
+        margin-bottom: 20px;
+      }
+
+      .iphone16-screen {
+        width: 100% !important;
+        height: 100dvh !important;
+        border-radius: 0 !important;
+      }
+    }
+
+    /* 最後覆蓋：網頁版置中、線條粗細補償、首頁鎖定不拖動、訂票欄 313x60 @ y137 */
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      margin: 0 !important;
+      padding: 0 !important;
+      background-color: #26232C;
+      overflow: hidden !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+
+    #phone-frame {
+      margin: 0 !important;
+      flex-shrink: 0;
+      transform: scale(var(--device-scale, 1)) !important;
+      transform-origin: center center !important;
+    }
+
+    #phone-frame .booking-entry-card,
+    #phone-frame .carousel-box,
+    #phone-frame .selector-card,
+    #phone-frame .ticket-card,
+    #phone-frame .time-pill-item {
+      border-width: 2.2px !important;
+    }
+
+    #page-home .home-content {
+      position: relative !important;
+      width: 393px !important;
+      height: 664px !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+      touch-action: none !important;
+    }
+
+    #page-home .booking-entry-card {
+      position: absolute !important;
+      top: 27px !important;
+      left: 30px !important;
+      width: 313px !important;
+      height: 60px !important;
+      margin: 0 !important;
+      padding: 0 24px 0 36px !important;
+    }
+
+    #page-home .section-title:nth-of-type(1) {
+      position: absolute !important;
+      top: 111px !important;
+      left: 30px !important;
+      margin: 0 !important;
+    }
+
+    #page-home #carousel-hot {
+      position: absolute !important;
+      top: 141px !important;
+      left: 30px !important;
+      width: 313px !important;
+      height: 210px !important;
+      margin: 0 !important;
+    }
+
+    #page-home .section-title:nth-of-type(2) {
+      position: absolute !important;
+      top: 369px !important;
+      left: 30px !important;
+      margin: 0 !important;
+    }
+
+    #page-home #carousel-event {
+      position: absolute !important;
+      top: 397px !important;
+      left: 30px !important;
+      width: 313px !important;
+      height: 210px !important;
+      margin: 0 !important;
+    }
+
+    @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
+      html, body {
+        background-color: #FFFFFF !important;
+        display: block !important;
+      }
+
+      #phone-frame {
+        width: 100% !important;
+        height: 100dvh !important;
+        border: none !important;
+        outline: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+      }
+
+      #phone-frame::before {
+        display: none !important;
+        content: none !important;
+      }
+
+      #page-home .home-content {
+        width: 100% !important;
+        height: auto !important;
+        padding: 24px 24px 16px !important;
+      }
+
+      #page-home .booking-entry-card,
+      #page-home .section-title,
+      #page-home #carousel-hot,
+      #page-home #carousel-event {
+        position: static !important;
+        width: 100% !important;
+        left: auto !important;
+        top: auto !important;
+        margin-bottom: 18px !important;
+      }
+
+      #page-home .booking-entry-card { height: 60px !important; }
+
+      #page-home #carousel-hot,
+      #page-home #carousel-event { height: 200px !important; }
     }
   </style>
 </head>
@@ -1651,7 +2168,7 @@
       </main>
     </section>
 
-    <!-- 頁面 2-1：訂票頁（選擇影院 / 選擇電影 / 選擇時間） -->
+    <!-- 頁面 2-1：訂票頁 -->
     <section id="page-booking" class="page">
       <header class="app-header">
         <button
@@ -1751,7 +2268,7 @@
       </main>
     </section>
 
-    <!-- 頁面 2-2：訂票頁－票種選擇（一般票種 / 特殊票種） -->
+    <!-- 頁面 2-2：訂票頁－票種選擇 -->
     <section id="page-ticket-type" class="page">
       <header class="app-header">
         <button
@@ -1940,6 +2457,88 @@
       </main>
     </section>
 
+<!-- 頁面 2-4：訂票頁－餐點選擇 -->
+    <section id="page-food-selection" class="page">
+      <!-- 頂部深紫色標題欄：返回劃位頁 -->
+      <header class="app-header">
+        <button
+          type="button"
+          class="back-btn"
+          aria-label="返回劃位作業"
+          onclick="goToPage('page-seat-selection')"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>餐點選擇</span>
+        </button>
+      </header>
+
+      <main class="food-selection-content">
+        <!-- 分頁切換：菜單 / 歷史訂單 -->
+        <div class="food-tabs">
+          <button type="button" class="food-tab-btn active" id="tab-food-menu" onclick="switchFoodTab('menu')">菜單</button>
+          <button type="button" class="food-tab-btn" id="tab-food-history" onclick="switchFoodTab('history')">歷史訂單</button>
+        </div>
+
+        <!-- 菜單折疊列表容器（由 JS 動態產生 5 大分類） -->
+        <div class="food-scroll-area" id="food-menu-container"></div>
+
+        <!-- 歷史訂單分頁（預設隱藏，內容由 JS 動態渲染） -->
+        <div class="food-history-area" id="food-history-container" style="display: none;"></div>
+        <!-- 明細遮罩與白色「已選餐點明細」彈出面板 -->
+        <div class="food-detail-backdrop" id="food-detail-backdrop" onclick="closeFoodDetail(event)"></div>
+        <div class="food-detail-popover" id="food-detail-popover" onclick="event.stopPropagation()"></div>
+
+        <!-- 底部白色金額摘要列（左金額/張數/詳情、右下一步或關閉 X） -->
+        <div class="food-bottom-bar">
+          <div class="ticket-summary-box">
+            <div class="ticket-total-amount" id="food-total-amount">金額：0 元</div>
+            <div class="ticket-total-sub">
+              <span id="food-total-count">共 0 張</span>
+              <button
+                type="button"
+                class="ticket-detail-toggle"
+                id="food-detail-toggle"
+                onclick="toggleFoodDetail(event)"
+              >
+                <span>詳情</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="18 15 12 9 6 15"></polyline>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="ticket-next-btn"
+            id="food-next-btn"
+            aria-label="前往下一步"
+            onclick="handleFoodNextStep()"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="ticket-close-detail-btn"
+            id="food-close-detail-btn"
+            aria-label="關閉餐點明細"
+            onclick="closeFoodDetail(event)"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </main>
+    </section>
+
     <!-- 頁面 3～6：底部功能狀態欄其他分頁 -->
     <section id="page-movies" class="page">
       <header class="app-header"><h1>電影</h1></header>
@@ -2015,7 +2614,6 @@
   </div>
 
   <script>
-    // 切換主畫面分頁：關閉所有下拉選單與票種明細面板，並同步更新底部導覽列選中狀態
     function goToPage(pageId) {
       closeAllDropdowns();
       closeTicketDetail();
@@ -2033,7 +2631,8 @@
       const navTargetId = (
         pageId === 'page-booking' ||
         pageId === 'page-ticket-type' ||
-        pageId === 'page-seat-selection'
+        pageId === 'page-seat-selection' ||
+        pageId === 'page-food-selection' /* 餐點選擇頁也屬於首頁訂票流程 */
       ) ? 'page-home' : pageId;
 
       document.querySelectorAll('.nav-item').forEach(btn => {
@@ -2045,7 +2644,6 @@
       goToPage(buttonEl.dataset.target);
     }
 
-    // 建立輪播控制器：支援自動播放、點擊左右切換與指示點同步
     function createCarousel(containerId, intervalMs = 3500) {
       const container = document.getElementById(containerId);
       const track = container.querySelector('.carousel-track');
@@ -2206,20 +2804,9 @@
 
     const ZHUYIN_ORDER = 'ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
     const FIRST_CHAR_ZHUYIN = {
-      '破': 'ㄆ',
-      '排': 'ㄆ',
-      '名': 'ㄇ',
-      '芙': 'ㄈ',
-      '腦': 'ㄋ',
-      '哥': 'ㄍ',
-      '鬼': 'ㄍ',
-      '荒': 'ㄏ',
-      '角': 'ㄐ',
-      '猩': 'ㄒ',
-      '周': 'ㄓ',
-      '沙': 'ㄕ',
-      '死': 'ㄙ',
-      '異': 'ㄧ'
+      '破': 'ㄆ', '排': 'ㄆ', '名': 'ㄇ', '芙': 'ㄈ', '腦': 'ㄋ',
+      '哥': 'ㄍ', '鬼': 'ㄍ', '荒': 'ㄏ', '角': 'ㄐ', '猩': 'ㄒ',
+      '周': 'ㄓ', '沙': 'ㄕ', '死': 'ㄙ', '異': 'ㄧ'
     };
 
     const SORTED_MOVIE_LIST = [...MOVIE_LIST].sort((a, b) => {
@@ -2259,7 +2846,6 @@
       }
 
       let bestSplit = -1;
-
       if (naturalBreaks.length > 0) {
         bestSplit = naturalBreaks.reduce((best, idx) => {
           const score = Math.abs(idx - 8) + Math.abs((chars.length - idx) - 8);
@@ -2273,10 +2859,7 @@
       const line1 = chars.slice(0, bestSplit).join('').trim();
       const line2 = chars.slice(bestSplit).join('').trim();
 
-      return {
-        text: `${line1}\n${line2}`,
-        isTwoLine: true
-      };
+      return { text: `${line1}\n${line2}`, isTwoLine: true };
     }
 
     function renderMovieOptions(keyword = '') {
@@ -2395,13 +2978,8 @@
     }
 
     const DATE_OPTIONS = [
-      '12/7 (一)',
-      '12/8 (二)',
-      '12/9 (三)',
-      '12/10 (四)',
-      '12/11 (五)',
-      '12/12 (六)',
-      '12/13 (日)'
+      '12/7 (一)', '12/8 (二)', '12/9 (三)', '12/10 (四)',
+      '12/11 (五)', '12/12 (六)', '12/13 (日)'
     ];
 
     const SHOWTIME_OPTIONS = [
@@ -2428,9 +3006,7 @@
 
     function handleTimeCardClick(event) {
       event.stopPropagation();
-      if (!selectedMovie) {
-        return;
-      }
+      if (!selectedMovie) return;
       closeCinemaDropdown();
       closeMovieDropdown();
 
@@ -2594,25 +3170,15 @@
 
     function handleBookingNextStep(event) {
       if (event) event.stopPropagation();
-      if (!selectedCinema || !selectedMovie || !selectedDate || !selectedShowtime) {
-        return;
-      }
+      if (!selectedCinema || !selectedMovie || !selectedDate || !selectedShowtime) return;
       openTicketTypePage(selectedMovie);
     }
 
     document.addEventListener('click', (event) => {
-      if (!event.target.closest('#cinema-group')) {
-        closeCinemaDropdown();
-      }
-      if (!event.target.closest('#movie-group')) {
-        closeMovieDropdown();
-      }
-      if (!event.target.closest('#time-group')) {
-        closeTimeDropdown();
-      }
-      if (!event.target.closest('#movie-search-input')) {
-        movieSearchInputEl.blur();
-      }
+      if (!event.target.closest('#cinema-group')) closeCinemaDropdown();
+      if (!event.target.closest('#movie-group')) closeMovieDropdown();
+      if (!event.target.closest('#time-group')) closeTimeDropdown();
+      if (!event.target.closest('#movie-search-input')) movieSearchInputEl.blur();
     });
 
     const MOVIE_META_DB = {
@@ -2647,12 +3213,7 @@
 
     const BOOKING_FEE = 20;
     let currentTicketTab = 'general';
-    let ticketCounts = {
-      combo: 0,
-      regular: 0,
-      senior: 0,
-      disability: 0
-    };
+    let ticketCounts = { combo: 0, regular: 0, senior: 0, disability: 0 };
     let maxSelectableSeats = 0;
 
     function openTicketTypePage(movieTitle) {
@@ -2706,15 +3267,15 @@
           </div>
           <div class="ticket-price">${ticket.price}元/張</div>
           <div class="ticket-stepper">
-            <button type="button" class="stepper-circle-btn" aria-label="增加一張${ticket.name}" onclick="changeTicketCount('${ticket.id}', 1)">
+            <button type="button" class="stepper-circle-btn ${count === 0 ? 'disabled' : ''}" aria-label="減少一張${ticket.name}" onclick="changeTicketCount('${ticket.id}', -1)"> <!-- 左邊：減號，0 張時反灰不能按 -->
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
             </button>
-            <span class="stepper-count">${count}</span>
-            <button type="button" class="stepper-circle-btn ${count === 0 ? 'disabled' : ''}" aria-label="減少一張${ticket.name}" onclick="changeTicketCount('${ticket.id}', -1)">
+            <span class="stepper-count">${count}</span> <!-- 中間：目前票數 -->
+            <button type="button" class="stepper-circle-btn" aria-label="增加一張${ticket.name}" onclick="changeTicketCount('${ticket.id}', 1)"> <!-- 右邊：加號 -->
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
                 <line x1="5" y1="12" x2="19" y2="12"></line>
               </svg>
             </button>
@@ -2744,12 +3305,7 @@
           const lineTotal = qty * t.price;
           totalCount += qty;
           ticketSubtotal += lineTotal;
-          pickedItems.push({
-            name: t.name,
-            unitPrice: t.price,
-            qty,
-            subtotal: lineTotal
-          });
+          pickedItems.push({ name: t.name, unitPrice: t.price, qty, subtotal: lineTotal });
         }
       });
 
@@ -2840,9 +3396,6 @@
       openSeatSelectionPage();
     }
 
-    /* ==========================================================================
-       劃位作業：純向量格子重排縮放
-       ========================================================================== */
     const SEAT_LAYOUT_CONFIGS = {
       64: {
         rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
@@ -2864,11 +3417,7 @@
       }
     };
 
-    const OCCUPIED_SEATS = new Set([
-      'D-1',
-      'D-2'
-    ]);
-
+    const OCCUPIED_SEATS = new Set(['D-1', 'D-2']);
     const MIN_ZOOM = 1.0;
     const MAX_ZOOM = 2.6;
 
@@ -2998,9 +3547,7 @@
           btn.className = `seat-cell-btn ${isOccupied ? 'occupied' : (isPicked ? 'selected' : '')}`;
           btn.dataset.seatKey = key;
           btn.setAttribute('aria-label', isOccupied ? `${label}（已售出）` : label);
-          if (isOccupied) {
-            btn.disabled = true;
-          }
+          if (isOccupied) btn.disabled = true;
           btn.textContent = isPicked ? String(colNum) : '';
 
           btn.addEventListener('click', (e) => {
@@ -3019,18 +3566,13 @@
     }
 
     function toggleSeatSelection(key, rowLetter, colNum, label) {
-      if (OCCUPIED_SEATS.has(key)) {
-        return;
-      }
+      if (OCCUPIED_SEATS.has(key)) return;
 
       const existingIdx = selectedSeats.findIndex(s => s.key === key);
-
       if (existingIdx !== -1) {
         selectedSeats.splice(existingIdx, 1);
       } else {
-        if (selectedSeats.length >= maxSelectableSeats) {
-          return;
-        }
+        if (selectedSeats.length >= maxSelectableSeats) return;
         selectedSeats.push({ key, row: rowLetter, colNum, label });
       }
 
@@ -3136,9 +3678,7 @@
 
     function handlePointerRelease(e) {
       activePointers.delete(e.pointerId);
-      if (activePointers.size < 2) {
-        initialPinchDist = null;
-      }
+      if (activePointers.size < 2) initialPinchDist = null;
       if (activePointers.size === 1) {
         const remaining = [...activePointers.values()][0];
         lastPanPoint = { x: remaining.clientX, y: remaining.clientY };
@@ -3188,51 +3728,459 @@
       }
     });
 
+    /* 劃位完成按「下一步」→ 進入餐點選擇頁 */
     function handleSeatNextStep() {
       if (selectedSeats.length !== maxSelectableSeats || maxSelectableSeats <= 0) return;
-      console.log('已確認座位：', selectedSeats.map(s => s.label));
+      openFoodSelectionPage();
     }
 
-    // 桌面版自動縮放 iPhone 16 外框；手機版自動取消縮放並滿版顯示
-    (function fitDeviceStage() {
-      const phoneFrame = document.getElementById('phone-frame');
-      if (!phoneFrame) return;
+    /* ==========================================================================
+       餐點選擇資料與互動邏輯（5 大分類折疊菜單、無手續費、超過高度自動下滑捲動）
+       ========================================================================== */
+    const FOOD_MENU_DATA = [
+      {
+        id: 'combo',
+        title: '精選套餐',
+        items: [
+          { id: 'comboA', name: '主題套餐A', price: 299, desc: '爆米花(大)*1\n飲料(大)*1' },
+          { id: 'comboB', name: '主題套餐B', price: 399, desc: '爆米花(中)*1\n飲料(大)*1\n周邊商品*1' },
+          { id: 'comboCouple', name: '雙人分享餐', price: 499, desc: '爆米花(中)*2\n飲料(大)*2' }
+        ]
+      },
+      {
+        id: 'popcorn',
+        title: '單點爆米花',
+        items: [
+          { id: 'popS', name: '爆米花(小)', price: 85, desc: '' },
+          { id: 'popM', name: '爆米花(中)', price: 105, desc: '' },
+          { id: 'popL', name: '爆米花(大)', price: 125, desc: '' }
+        ]
+      },
+      {
+        id: 'fried',
+        title: '單點炸物',
+        items: [
+          { id: 'popcornChicken', name: '雞米花', price: 95, desc: '' },
+          { id: 'fries', name: '酥脆薯條', price: 85, desc: '' },
+          { id: 'onionRings', name: '洋蔥圈', price: 85, desc: '' },
+          { id: 'hotdog', name: '熱狗堡', price: 105, desc: '' }
+        ]
+      },
+      {
+        id: 'drink',
+        title: '單點飲品',
+        items: [
+          { id: 'colaM', name: '可口可樂(中)', price: 65, desc: '' },
+          { id: 'colaL', name: '可口可樂(大)', price: 75, desc: '' },
+          { id: 'spriteM', name: '雪碧(中)', price: 65, desc: '' },
+          { id: 'spriteL', name: '雪碧(大)', price: 75, desc: '' },
+          { id: 'greenTeaM', name: '無糖綠茶(中)', price: 65, desc: '' },
+          { id: 'greenTeaL', name: '無糖綠茶(大)', price: 75, desc: '' },
+          { id: 'americano', name: '美式咖啡', price: 85, desc: '' },
+          { id: 'latte', name: '拿鐵', price: 105, desc: '' }
+        ]
+      },
+      {
+        id: 'other',
+        title: '其他',
+        items: [
+          { id: 'churro', name: '吉拿棒', price: 90, desc: '' },
+          { id: 'cookie', name: '巧克力餅乾', price: 65, desc: '' },
+          { id: 'merch', name: '電影周邊吊飾/小卡', price: 149, desc: '' }
+        ]
+      }
+    ];
 
-      const baseWidth = 393 + 32;  // 393px + 兩側邊框與陰影緩衝
-      const baseHeight = 852 + 32; // 852px + 上下邊框與陰影緩衝
+    /* 記錄各餐點數量（key 為品項 id）與目前展開中的分類 */
+    let foodCounts = {};
+    let openFoodCategories = new Set();
 
-      const applyScale = () => {
-        const isMobile =
-          window.matchMedia('(max-width: 768px) and (pointer: coarse)').matches ||
-          window.matchMedia('(max-width: 520px)').matches;
+    /* ==========================================================================
+       歷史訂單資料與邏輯
+       - 預設模擬 2 筆訂單，之後付款結帳成功時呼叫 saveOrderToHistory() 新增
+       - 依時間由新到舊排列，最多保留 10 筆（超過自動刪除最早那筆）
+       ========================================================================== */
+    const HISTORY_STORAGE_KEY = 'ambassador_food_history_v1';
+    const MAX_HISTORY_COUNT = 10;
 
-        if (isMobile) {
-          document.documentElement.style.setProperty('--device-scale', '1');
-          phoneFrame.style.transform = 'none';
-          return;
+    /* 預設 2 筆模擬歷史訂單（id 對應 FOOD_MENU_DATA 內的品項 id） */
+    const DEFAULT_HISTORY_ORDERS = [
+      {
+        id: 'mock-1',
+        createdAt: Date.now() - 86400000 * 2, /* 較新的訂單排最上面 */
+        items: [
+          { id: 'comboA', qty: 1 },
+          { id: 'greenTeaM', qty: 1 }
+        ]
+      },
+      {
+        id: 'mock-2',
+        createdAt: Date.now() - 86400000 * 5, /* 較舊的訂單（超過 2 項會顯示「還有 X 項」） */
+        items: [
+          { id: 'comboA', qty: 1 },
+          { id: 'popM', qty: 1 },
+          { id: 'fries', qty: 1 },
+          { id: 'colaL', qty: 1 },
+          { id: 'churro', qty: 1 }
+        ]
+      }
+    ];
+
+    let openHistoryIds = new Set();
+
+    /* 透過品項 id 反查最新菜單名稱與價格 */
+    function findFoodItemById(itemId) {
+      for (const cat of FOOD_MENU_DATA) {
+        const found = cat.items.find(i => i.id === itemId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    /* 讀取歷史訂單（若 localStorage 還沒存過，就先用預設 2 筆） */
+    function loadFoodHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
         }
+      } catch (err) {}
+      return [...DEFAULT_HISTORY_ORDERS];
+    }
 
-        const availW = Math.max(window.innerWidth - 32, 280);
-        const availH = Math.max(window.innerHeight - 32, 420);
-        const scale = Math.min(availW / baseWidth, availH / baseHeight, 1.0);
-        const finalScale = Math.max(scale, 0.35);
+    let foodHistoryOrders = loadFoodHistory();
 
-        document.documentElement.style.setProperty('--device-scale', String(finalScale));
-        phoneFrame.style.transform = `scale(${finalScale})`;
+    function persistFoodHistory() {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(foodHistoryOrders));
+      } catch (err) {}
+    }
+
+    /* 【結帳完成後呼叫】將目前購物車存成一筆新歷史訂單，排最上面並限制最多 10 筆 */
+    function saveOrderToHistory(countsObj = foodCounts) {
+      const items = Object.entries(countsObj)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ id, qty }));
+
+      if (items.length === 0) return; /* 沒買餐點就不寫入 */
+
+      const newOrder = {
+        id: 'order-' + Date.now(),
+        createdAt: Date.now(),
+        items
       };
 
-      applyScale();
-      window.addEventListener('resize', applyScale, { passive: true });
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', applyScale, { passive: true });
-      }
-    })();
+      /* 新訂單放最前面，並依日期由新到舊排序，只留前 10 筆（自動刪掉最早的） */
+      foodHistoryOrders = [newOrder, ...foodHistoryOrders]
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .slice(0, MAX_HISTORY_COUNT);
 
-    // 初始化
+      persistFoodHistory();
+    }
+
+    /* 切換展開/收合單筆歷史訂單明細（不整頁重繪，讓 500ms 動畫順暢播放） */
+    function toggleHistoryOrder(orderId) {
+      const cardEl = document.getElementById(`history-card-${orderId}`);
+      if (openHistoryIds.has(orderId)) {
+        openHistoryIds.delete(orderId);
+        if (cardEl) cardEl.classList.remove('open');
+      } else {
+        openHistoryIds.add(orderId);
+        if (cardEl) cardEl.classList.add('open');
+      }
+    }
+
+    /* 點「再次訂購」：把該筆訂單所有餐點放回購物車，並切回「菜單」分頁讓你繼續增減 */
+    function reorderFromHistory(orderId) {
+      const target = foodHistoryOrders.find(o => o.id === orderId);
+      if (!target) return;
+
+      foodCounts = {};
+      target.items.forEach(({ id, qty }) => {
+        if (findFoodItemById(id) && qty > 0) {
+          foodCounts[id] = qty;
+        }
+      });
+
+      renderFoodMenu();
+      updateFoodSummary();
+      switchFoodTab('menu');
+    }
+
+    /* 渲染歷史訂單列表 */
+    function renderFoodHistory() {
+      const container = document.getElementById('food-history-container');
+      if (!container) return;
+
+      const headerHtml = `<div class="food-history-note">僅記錄最近10筆訂單</div>`;
+
+      if (foodHistoryOrders.length === 0) {
+        container.innerHTML = `${headerHtml}<div class="history-empty-tip">目前尚無歷史訂單</div>`;
+        return;
+      }
+
+      const cardsHtml = foodHistoryOrders.map(order => {
+        const validItems = order.items
+          .map(entry => {
+            const info = findFoodItemById(entry.id);
+            return info ? { ...info, qty: entry.qty } : null;
+          })
+          .filter(Boolean);
+
+        /* 標題最多先顯示前 2 項，超過就顯示「還有 X 項」 */
+        const summaryTitle = validItems
+          .slice(0, 2)
+          .map(i => `${i.name}*${i.qty}`)
+          .join('、');
+        const remainCount = validItems.length - 2;
+        const isOpen = openHistoryIds.has(order.id);
+
+        const detailsHtml = validItems.map(item => `
+          <div class="detail-item-row">
+            <div>
+              <div class="detail-item-name">${item.name}</div>
+              <div class="detail-item-sub">${item.price}元 x${item.qty}</div>
+            </div>
+            <div class="detail-item-subtotal">${item.price * item.qty}元</div>
+          </div>
+        `).join('');
+
+        return `
+          <div class="history-order-card ${isOpen ? 'open' : ''}" id="history-card-${order.id}">
+            <div class="history-order-header">
+              <div class="history-order-summary">
+                <div class="history-order-title">${summaryTitle}</div>
+                ${remainCount > 0 ? `<div class="history-order-sub">還有 ${remainCount} 項</div>` : ''}
+              </div>
+              <div class="history-order-actions">
+                <button type="button" class="history-toggle-btn" aria-label="展開或收合訂單明細" onclick="toggleHistoryOrder('${order.id}')">
+                  <svg class="history-toggle-arrow" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                <button type="button" class="history-reorder-btn" onclick="reorderFromHistory('${order.id}')">再次訂購</button>
+              </div>
+            </div>
+            <div class="history-order-collapse">
+              <div class="history-order-collapse-inner">
+                <div class="history-order-details">${detailsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = headerHtml + cardsHtml;
+    }
+
+    function openFoodSelectionPage() {
+      closeFoodDetail();
+      switchFoodTab('menu');
+      renderFoodMenu();
+      renderFoodHistory();
+      updateFoodSummary();
+      goToPage('page-food-selection');
+    }
+
+    function switchFoodTab(tab) {
+      const isMenu = tab === 'menu';
+      document.getElementById('tab-food-menu').classList.toggle('active', isMenu);
+      document.getElementById('tab-food-history').classList.toggle('active', !isMenu);
+      document.getElementById('food-menu-container').style.display = isMenu ? 'flex' : 'none';
+      document.getElementById('food-history-container').style.display = isMenu ? 'none' : 'flex';
+      if (!isMenu) renderFoodHistory();
+    }
+
+    /* 只切換該分類的 .open class，不整頁重繪，CSS 的 500ms 展開動畫才會順暢播放 */
+    function toggleFoodCategory(catId) {
+      const boxEl = document.getElementById(`food-cat-${catId}`);
+      if (openFoodCategories.has(catId)) {
+        openFoodCategories.delete(catId);
+        if (boxEl) boxEl.classList.remove('open');
+      } else {
+        openFoodCategories.add(catId);
+        if (boxEl) boxEl.classList.add('open');
+      }
+    }
+
+    function changeFoodCount(itemId, delta) {
+      const current = foodCounts[itemId] || 0;
+      foodCounts[itemId] = Math.max(0, Math.min(20, current + delta));
+      renderFoodMenu();
+      updateFoodSummary();
+    }
+
+    function renderFoodMenu() {
+      const container = document.getElementById('food-menu-container');
+      if (!container) return;
+
+      container.innerHTML = FOOD_MENU_DATA.map(cat => {
+        const isOpen = openFoodCategories.has(cat.id);
+        const itemsHtml = cat.items.map(item => {
+          const count = foodCounts[item.id] || 0;
+          return `
+            <div class="food-item-row">
+              <div class="food-item-info">
+                <div class="food-item-title-line">
+                  <span>${item.name}</span>
+                  <span class="food-item-price">${item.price}</span> <!-- 統一右對齊同一個 X 位置 -->
+                </div>
+                ${item.desc ? `<div class="food-item-desc">${item.desc}</div>` : ''}
+              </div>
+              <div class="food-stepper">
+                <button type="button" class="stepper-circle-btn ${count === 0 ? 'disabled' : ''}" aria-label="減少一份${item.name}" onclick="changeFoodCount('${item.id}', -1)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <span class="stepper-count">${count}</span>
+                <button type="button" class="stepper-circle-btn" aria-label="增加一份${item.name}" onclick="changeFoodCount('${item.id}', 1)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+              <!-- 菜單圖片預留格（85 × 92、圓角 10，空著不放圖） -->
+              <div class="food-item-img-placeholder" aria-hidden="true"></div>
+            </div>
+          `;
+        }).join('');
+
+       return `
+          <div class="food-category-box ${isOpen ? 'open' : ''}" id="food-cat-${cat.id}">
+            <div class="food-category-header" onclick="toggleFoodCategory('${cat.id}')">
+              <span>${cat.title}</span>
+              <svg class="food-category-arrow" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </div>
+            <!-- 外層 collapse 與內層 inner 配合，實現 500ms 緩慢舒展與收合 -->
+            <div class="food-items-collapse">
+              <div class="food-items-collapse-inner">
+                <div class="food-items-list">${itemsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateFoodSummary() {
+      let foodSubtotal = 0;
+      const pickedFoods = [];
+
+      FOOD_MENU_DATA.forEach(cat => {
+        cat.items.forEach(item => {
+          const qty = foodCounts[item.id] || 0;
+          if (qty > 0) {
+            const sub = qty * item.price;
+            foodSubtotal += sub;
+            pickedFoods.push({ name: item.name, price: item.price, qty, subtotal: sub });
+          }
+        });
+      });
+
+      document.getElementById('food-total-amount').textContent = `金額：${foodSubtotal} 元`;
+      document.getElementById('food-total-count').textContent = `共 ${maxSelectableSeats} 張`;
+
+      const popoverEl = document.getElementById('food-detail-popover');
+      const itemsHtml = pickedFoods.length > 0
+        ? pickedFoods.map(item => `
+            <div class="detail-item-row">
+              <div>
+                <div class="detail-item-name">${item.name}</div>
+                <div class="detail-item-sub">${item.price}元 x${item.qty}</div>
+              </div>
+              <div class="detail-item-subtotal">${item.subtotal}元</div>
+            </div>
+          `).join('')
+        : '<div style="color:#868E9B; font-size:14px;">尚未選擇任何餐點</div>';
+
+      /* 照你的需求：沒有手續費欄位，「票價小計」改成「小計」，品項太多時 detail-item-list 自動下滑捲動 */
+      popoverEl.innerHTML = `
+        <div class="detail-sheet-handle"></div>
+        <div class="detail-sheet-title">已選餐點明細</div>
+        <div class="detail-item-list">${itemsHtml}</div>
+        <div class="detail-divider"></div>
+        <div class="detail-summary-rows">
+          <div class="detail-summary-row">
+            <span>小計</span>
+            <span class="val-purple">${foodSubtotal}元</span>
+          </div>
+          <div class="detail-summary-row">
+            <span>合計金額</span>
+            <span class="val-yellow">${foodSubtotal}元</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleFoodDetail(event) {
+      if (event) event.stopPropagation();
+      const popoverEl = document.getElementById('food-detail-popover');
+      const backdropEl = document.getElementById('food-detail-backdrop');
+      const toggleBtnEl = document.getElementById('food-detail-toggle');
+      const nextBtnEl = document.getElementById('food-next-btn');
+      const closeBtnEl = document.getElementById('food-close-detail-btn');
+
+      const willOpen = !popoverEl.classList.contains('open');
+      popoverEl.classList.toggle('open', willOpen);
+      backdropEl.classList.toggle('open', willOpen);
+      toggleBtnEl.classList.toggle('open', willOpen);
+
+      if (willOpen) {
+        nextBtnEl.style.display = 'none';
+        closeBtnEl.classList.add('open');
+      } else {
+        closeBtnEl.classList.remove('open');
+        nextBtnEl.style.display = 'flex';
+      }
+    }
+
+    function closeFoodDetail(event) {
+      if (event) event.stopPropagation();
+      const popoverEl = document.getElementById('food-detail-popover');
+      const backdropEl = document.getElementById('food-detail-backdrop');
+      const toggleBtnEl = document.getElementById('food-detail-toggle');
+      const nextBtnEl = document.getElementById('food-next-btn');
+      const closeBtnEl = document.getElementById('food-close-detail-btn');
+
+      if (popoverEl) popoverEl.classList.remove('open');
+      if (backdropEl) backdropEl.classList.remove('open');
+      if (toggleBtnEl) toggleBtnEl.classList.remove('open');
+      if (closeBtnEl) closeBtnEl.classList.remove('open');
+      if (nextBtnEl) nextBtnEl.style.display = 'flex';
+    }
+
+    function handleFoodNextStep() {
+      console.log('已選餐點：', foodCounts, '已選座位：', selectedSeats.map(s => s.label));
+    }
+
     renderMovieOptions();
     updateTicketSummary();
     renderSeatMatrix();
     updateSeatSelectionUI();
   </script>
+
+  <script>
+    (function () {
+      const frame = document.getElementById('phone-frame');
+      if (!frame) return;
+      const syncScale = () => {
+        const mobile = window.matchMedia('(max-width: 768px) and (pointer: coarse), (max-width: 520px)').matches;
+        if (mobile) {
+          document.documentElement.style.setProperty('--device-scale', '1');
+          return;
+        }
+        const s = Math.min((window.innerWidth - 32) / 425, (window.innerHeight - 32) / 884, 1);
+        document.documentElement.style.setProperty('--device-scale', String(Math.max(s, 0.35)));
+      };
+      syncScale();
+      window.addEventListener('resize', syncScale, { passive: true });
+    })();
+  </script>
+
 </body>
 </html>
