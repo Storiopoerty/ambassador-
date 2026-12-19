@@ -2825,15 +2825,12 @@
           <div class="carousel-track">
             <div class="carousel-slide slide-clean">
               <img src="images/hot-1.jpg" alt="近期熱門圖片 1" onerror="this.style.display='none'" />
-              <span class="slide-caption">近期熱門圖片 1（點左半上一張／點右半下一張）</span>
             </div>
             <div class="carousel-slide slide-tinted-1">
               <img src="images/hot-2.jpg" alt="近期熱門圖片 2" onerror="this.style.display='none'" />
-              <span class="slide-caption">近期熱門圖片 2</span>
             </div>
             <div class="carousel-slide slide-tinted-2">
               <img src="images/hot-3.jpg" alt="近期熱門圖片 3" onerror="this.style.display='none'" />
-              <span class="slide-caption">近期熱門圖片 3</span>
             </div>
           </div>
           <div class="tap-zone left" title="點擊切換上一張" onclick="hotCarousel.prev()"></div>
@@ -2850,15 +2847,12 @@
           <div class="carousel-track">
             <div class="carousel-slide slide-clean">
               <img src="images/event-1.jpg" alt="焦點活動圖片 1" onerror="this.style.display='none'" />
-              <span class="slide-caption">焦點活動圖片 1（點左半上一張／點右半下一張）</span>
             </div>
             <div class="carousel-slide slide-tinted-1">
               <img src="images/event-2.jpg" alt="焦點活動圖片 2" onerror="this.style.display='none'" />
-              <span class="slide-caption">焦點活動圖片 2</span>
             </div>
             <div class="carousel-slide slide-tinted-2">
               <img src="images/event-3.jpg" alt="焦點活動圖片 3" onerror="this.style.display='none'" />
-              <span class="slide-caption">焦點活動圖片 3</span>
             </div>
           </div>
           <div class="tap-zone left" title="點擊切換上一張" onclick="eventCarousel.prev()"></div>
@@ -6065,12 +6059,6 @@
         const el = document.getElementById(`sf-view-${v}`);
         if (el) el.classList.toggle('active', v === viewName);
       });
-      const isHome = viewName === 'home';
-      const homeTitleEl = document.getElementById('sf-header-home-title');
-      const backBtnEl = document.getElementById('sf-header-back-btn');
-      if (homeTitleEl) homeTitleEl.style.display = isHome ? 'block' : 'none';
-      if (backBtnEl) backBtnEl.style.display = isHome ? 'none' : 'flex';
-
       const titleMap = { home: '購餐', menu: '餐點選擇', payment: '付款' };
       const titleEl = document.getElementById('sf-header-title');
       if (titleEl) titleEl.textContent = titleMap[viewName] || '購餐';
