@@ -1820,6 +1820,83 @@
       animation: detailSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+/* ==========================================================================
+       再次訂購確認彈窗（選擇會清空當前購物車 / 是否執行）
+       - 只蓋住 .food-selection-content 區域，不擋最下方功能導覽列（30）
+       ========================================================================== */
+    .food-confirm-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0; /* 鋪滿整個餐點選擇頁（不含頂部標題與底部功能欄） */
+      background-color: rgba(45, 27, 66, 0.36); /* 與「詳情」相同的半透明遮罩色 */
+      z-index: 28; /* 蓋住底部白條（24），但低於功能導覽列（30） */
+      align-items: center; /* 垂直置中 */
+      justify-content: center; /* 水平置中 */
+      padding: 0 36px;
+    }
+
+    .food-confirm-backdrop.open {
+      display: flex;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    .food-confirm-dialog {
+      width: 100%;
+      max-width: 300px;
+      background-color: #FFFFFF;
+      border-radius: 22px;
+      padding: 28px 22px 18px 22px;
+      box-shadow: 0 12px 32px rgba(45, 27, 66, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .food-confirm-text {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+
+    .food-confirm-divider {
+      width: 100%;
+      height: 1px;
+      background-color: #E6E3EC;
+      margin-bottom: 10px;
+    }
+
+    .food-confirm-actions {
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .food-confirm-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 8px 0;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .food-confirm-btn:active {
+      opacity: 0.6;
+    }
+
+    .food-confirm-btn.cancel {
+      color: #B4B8C2; /* 左邊「取消」：淺灰色 */
+    }
+
+    .food-confirm-btn.confirm {
+      color: var(--color-ink); /* 右邊「確定」：深紫色 */
+    }
+
     /* 底部白色金額列：滿版鋪平不露遮罩，不擋下方功能導覽列（30） */
     .food-bottom-bar {
       width: 100%;
@@ -2046,20 +2123,29 @@
     }
 
     @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
-      html, body {
-        background-color: #FFFFFF !important;
-        display: block !important;
-      }
+  html, body {
+    width: 100% !important;
+    height: 100dvh !important;
+    background-color: #FFFFFF !important;
+    display: flex !important; /* 維持 flex 讓 .page 可以正確撐滿扣除導覽列後的高度 */
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
 
-      #phone-frame {
-        width: 100% !important;
-        height: 100dvh !important;
-        border: none !important;
-        outline: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        transform: none !important;
-      }
+  #phone-frame {
+    width: 100% !important;
+    height: 100dvh !important;
+    max-width: 100% !important;
+    max-height: 100dvh !important;
+    display: flex !important; /* 確保內部 .page 與 .bottom-nav 正常上下排列 */
+    flex-direction: column !important;
+    position: relative !important; /* 讓餐點明細與確認彈窗維持在畫面內定位 */
+    border: none !important;
+    outline: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
 
       #phone-frame::before {
         display: none !important;
@@ -2495,7 +2581,7 @@
           <div class="ticket-summary-box">
             <div class="ticket-total-amount" id="food-total-amount">金額：0 元</div>
             <div class="ticket-total-sub">
-              <span id="food-total-count">共 0 張</span>
+              <span id="food-total-count">共 0 項</span> <!-- 預設改為「項」 -->
               <button
                 type="button"
                 class="ticket-detail-toggle"
@@ -2534,10 +2620,27 @@
               <line x1="6" y1="6" x2="18" y2="18"></line>
               <line x1="18" y1="6" x2="6" y2="18"></line>
             </svg>
-          </button>
+         </button>
+        </div>
+
+        <!-- 再次訂購確認彈窗：點擊背景或「取消」關閉，點擊「確定」清空購物車並代入訂單 -->
+        <div class="food-confirm-backdrop" id="food-confirm-backdrop" onclick="closeReorderConfirm(event)">
+          <div class="food-confirm-dialog" onclick="event.stopPropagation()">
+            <div class="food-confirm-text">
+              選擇會清空當前購物車<br />
+              是否執行
+            </div>
+            <div class="food-confirm-divider"></div>
+            <div class="food-confirm-actions">
+              <button type="button" class="food-confirm-btn cancel" onclick="closeReorderConfirm(event)">取消</button>
+              <button type="button" class="food-confirm-btn confirm" onclick="confirmReorderFromHistory()">確定</button>
+            </div>
+          </div>
         </div>
       </main>
     </section>
+
+    <!-- 頁面 3～6：底部功能狀態欄其他分頁 -->
 
     <!-- 頁面 3～6：底部功能狀態欄其他分頁 -->
     <section id="page-movies" class="page">
@@ -3891,12 +3994,37 @@
       }
     }
 
-    /* 點「再次訂購」：把該筆訂單所有餐點放回購物車，並切回「菜單」分頁讓你繼續增減 */
+    /* 暫存待「再次訂購」的訂單 id，等使用者在彈窗按「確定」後才執行 */
+    let pendingReorderId = null;
+
+    /* 點「再次訂購」：先開啟「選擇會清空當前購物車 / 是否執行」確認彈窗 */
     function reorderFromHistory(orderId) {
       const target = foodHistoryOrders.find(o => o.id === orderId);
       if (!target) return;
 
-      foodCounts = {};
+      pendingReorderId = orderId;
+      const backdropEl = document.getElementById('food-confirm-backdrop');
+      if (backdropEl) backdropEl.classList.add('open');
+    }
+
+    /* 關閉確認彈窗（點「取消」或灰色背景時呼叫） */
+    function closeReorderConfirm(event) {
+      if (event) event.stopPropagation();
+      pendingReorderId = null;
+      const backdropEl = document.getElementById('food-confirm-backdrop');
+      if (backdropEl) backdropEl.classList.remove('open');
+    }
+
+    /* 點確認彈窗的「確定」：清空當前購物車、代入該筆歷史訂單並切回「菜單」分頁 */
+    function confirmReorderFromHistory() {
+      const orderId = pendingReorderId;
+      closeReorderConfirm();
+      if (!orderId) return;
+
+      const target = foodHistoryOrders.find(o => o.id === orderId);
+      if (!target) return;
+
+      foodCounts = {}; /* 清空當前購物車 */
       target.items.forEach(({ id, qty }) => {
         if (findFoodItemById(id) && qty > 0) {
           foodCounts[id] = qty;
@@ -4082,8 +4210,9 @@
         });
       });
 
+      const totalFoodQty = pickedFoods.reduce((sum, item) => sum + item.qty, 0); /* 加總所有已選餐點份數（例如套餐A*2 + 薯條*1 = 3） */
       document.getElementById('food-total-amount').textContent = `金額：${foodSubtotal} 元`;
-      document.getElementById('food-total-count').textContent = `共 ${maxSelectableSeats} 張`;
+      document.getElementById('food-total-count').textContent = `共 ${totalFoodQty} 項`; /* 依總份數顯示「共 X 項」 */
 
       const popoverEl = document.getElementById('food-detail-popover');
       const itemsHtml = pickedFoods.length > 0
@@ -4171,9 +4300,13 @@
       const syncScale = () => {
         const mobile = window.matchMedia('(max-width: 768px) and (pointer: coarse), (max-width: 520px)').matches;
         if (mobile) {
-          document.documentElement.style.setProperty('--device-scale', '1');
-          return;
-        }
+        document.documentElement.style.setProperty('--device-scale', '1');
+        frame.style.width = '100%'; /* 手機版交給 CSS 滿版，不鎖死 393px */
+        frame.style.height = '100dvh';
+        return;
+      }
+      frame.style.width = ''; /* 切回桌機視窗時清掉行內寬高，回到 393px */
+      frame.style.height = '';
         const s = Math.min((window.innerWidth - 32) / 425, (window.innerHeight - 32) / 884, 1);
         document.documentElement.style.setProperty('--device-scale', String(Math.max(s, 0.35)));
       };
