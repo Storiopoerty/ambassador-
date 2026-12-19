@@ -10,27 +10,19 @@
 
   <style>
     /* ==========================================================================
-1. 全域設計變數（色彩、尺寸與字型設定）
-  - --color-header-bg: 頂部深紫標題欄背景色 & 已選取項目文字色
-  - --color-ink: 一般主要文字與邊框深紫色
-  - --color-yellow: 黃色圓形按鈕主色（訂票入口 / 步驟下一步 / 票數加減圈）
-  - --color-placeholder: 未選擇時的淺灰提示字色
+       1. 全域設計變數（色彩、尺寸與字型設定）
        ========================================================================== */
     :root {
-      --phone-width: 393px;          /* iPhone 16 畫布寬度 */
-      --phone-height: 852px;         /* iPhone 16 畫布高度 */
-      --color-header-bg: #533E6C;    /* 頂部深紫標題欄背景色 & 已選擇的選項文字顏色 */
-      --color-ink: #2D1B42;          /* 一般文字顏色與卡片框線色 */
-      --color-yellow: #F6B900;       /* 首頁訂票黃色圓形按鈕色 */
-      --color-gray-card: #E0E0E0;    /* 焦點活動淺灰大框底色 */
-      --color-placeholder: #868E9B;  /* 尚未選擇時的淺灰提示文字色 */
-      --color-nav-bg: #EDEAF1;       /* 底部功能狀態欄淺紫灰底色 */
-      --color-nav-inactive: #A8A3B3; /* 底部功能欄未選中圖示與文字淺灰色 */
-      --color-unselected: #B6B2BE;   /* 下拉選單未選中選項淺灰色 */
-    }
-
-    /* Display P3 廣色域覆蓋（不支援的螢幕會自動保留上方 sRGB 色票） */
-    :root {
+      --phone-width: 393px;
+      --phone-height: 852px;
+      --color-header-bg: #533E6C;
+      --color-ink: #2D1B42;
+      --color-yellow: #F6B900;
+      --color-gray-card: #E0E0E0;
+      --color-placeholder: #868E9B;
+      --color-nav-bg: #EDEAF1;
+      --color-nav-inactive: #A8A3B3;
+      --color-unselected: #B6B2BE;
       --device-scale: 1;
       --frame-pad: 14px;
       --bezel-thickness: 10px;
@@ -57,20 +49,21 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      background-color: #26232C;
-      width: 100vw;
+    html, body {
+      width: 100%;
       height: 100dvh;
       min-height: 100dvh;
       margin: 0;
       padding: 0;
-      display: grid;
-      place-items: center;
+      background-color: #26232C;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       overflow: hidden;
     }
 
     /* ==========================================================================
-2. 手機外框容器（嚴格鎖定 393 × 852 px）
+       2. 手機外框容器（嚴格鎖定 393 × 852 px）
        ========================================================================== */
     .phone-frame {
       width: var(--phone-width);
@@ -90,6 +83,7 @@
       transform: scale(var(--device-scale, 1));
       transform-origin: center center;
       flex-shrink: 0;
+      pointer-events: auto;
     }
 
     /* 動態島 */
@@ -109,18 +103,21 @@
     }
 
     /* ==========================================================================
-3. 頁面切換容器
+       3. 頁面切換容器
        ========================================================================== */
     .page {
       display: none;
       flex-direction: column;
       flex: 1 1 auto;
       min-height: 0;
-      height: auto;
       background-color: #FFFFFF;
       position: relative;
       overflow: hidden;
       user-select: none;
+    }
+
+    .page.active {
+      display: flex;
     }
 
     .bottom-nav {
@@ -136,12 +133,8 @@
       z-index: 30;
     }
 
-    .page.active {
-      display: flex;
-    }
-
     /* ==========================================================================
-4. 頂部深紫色標題欄
+       4. 頂部深紫色標題欄
        ========================================================================== */
     .app-header {
       background-color: var(--color-header-bg);
@@ -176,26 +169,26 @@
       transition: opacity 0.15s ease;
     }
 
-    .back-btn:active {
-      opacity: 0.65;
-    }
+    .back-btn:active { opacity: 0.65; }
 
     /* ==========================================================================
-5. 首頁內容區塊
+       5. 首頁內容區塊
        ========================================================================== */
     #page-home .home-content {
       position: relative;
+      width: 393px;
+      height: 664px;
       flex: 1 1 auto;
       min-height: 0;
       padding: 0;
       overflow: hidden;
-      touch-action: none;
+      touch-action: manipulation;
     }
 
     #page-home .booking-entry-card {
       position: absolute;
-      top: 137px;
-      left: 40px;
+      top: 27px;
+      left: 30px;
       width: 313px;
       height: 60px;
       margin: 0;
@@ -211,33 +204,33 @@
 
     #page-home .section-title:nth-of-type(1) {
       position: absolute;
-      top: 221px;
-      left: 40px;
+      top: 111px;
+      left: 30px;
       margin: 0;
     }
 
     #page-home #carousel-hot {
       position: absolute;
-      top: 251px;
-      left: 40px;
+      top: 141px;
+      left: 30px;
       width: 313px;
-      height: 196px;
+      height: 210px;
       margin: 0;
     }
 
     #page-home .section-title:nth-of-type(2) {
       position: absolute;
-      top: 471px;
-      left: 40px;
+      top: 369px;
+      left: 30px;
       margin: 0;
     }
 
     #page-home #carousel-event {
       position: absolute;
-      top: 501px;
-      left: 40px;
+      top: 397px;
+      left: 30px;
       width: 313px;
-      height: 196px;
+      height: 210px;
       margin: 0;
     }
 
@@ -261,13 +254,8 @@
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
-    .yellow-arrow-btn:hover {
-      filter: brightness(0.96);
-    }
-
-    .yellow-arrow-btn:active {
-      transform: scale(0.92);
-    }
+    .yellow-arrow-btn:hover { filter: brightness(0.96); }
+    .yellow-arrow-btn:active { transform: scale(0.92); }
 
     .section-title {
       font-size: 16px;
@@ -278,7 +266,7 @@
     }
 
     /* ==========================================================================
-6. 跑馬燈輪播大框
+       6. 跑馬燈輪播大框
        ========================================================================== */
     .carousel-box {
       width: 100%;
@@ -290,14 +278,11 @@
     }
 
     .carousel-box.hot-movies {
-      height: 220px;
-      border: 1.5px solid var(--color-ink);
+      border: 2.2px solid var(--color-ink);
       background-color: #FFFFFF;
-      margin-bottom: 24px;
     }
 
     .carousel-box.events {
-      height: 222px;
       background-color: var(--color-gray-card);
     }
 
@@ -414,7 +399,7 @@
     .selector-card {
       width: 100%;
       height: 84px;
-      border: 2px solid var(--color-ink);
+      border: 2.2px solid var(--color-ink);
       border-radius: 26px;
       background-color: #FFFFFF;
       padding: 0 28px 0 32px;
@@ -724,7 +709,7 @@
     .time-pill-item {
       width: 100%;
       min-height: 62px;
-      border: 1.2px solid var(--color-ink);
+      border: 2.2px solid var(--color-ink);
       border-radius: 31px;
       background-color: #FFFFFF;
       padding: 0 26px;
@@ -892,7 +877,7 @@
     .ticket-card {
       width: 100%;
       min-height: 98px;
-      border: 1.4px solid var(--color-ink);
+      border: 2.2px solid var(--color-ink);
       border-radius: 28px;
       background-color: #FFFFFF;
       padding: 18px 22px 18px 28px;
@@ -1480,9 +1465,7 @@
       transition: color 0.15s ease;
     }
 
-    .food-tab-btn.active {
-      color: var(--color-ink);
-    }
+    .food-tab-btn.active { color: var(--color-ink); }
 
     .food-scroll-area {
       flex: 1;
@@ -1569,7 +1552,7 @@
     .food-item-info {
       flex: 1;
       min-width: 0;
-      padding-left: 18px; /* 只推文字與價格往右，右邊灰圖框維持原位 */
+      padding-left: 18px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -2220,7 +2203,7 @@
     .pay-complete-btn:active { opacity: 0.6; }
 
     /* ==========================================================================
-8. 其他底部導覽分頁
+       8. 其他底部導覽分頁與底部功能狀態欄
        ========================================================================== */
     .placeholder-page-body {
       flex: 1;
@@ -2232,9 +2215,6 @@
       font-size: 15px;
     }
 
-    /* ==========================================================================
-9. 底部功能狀態欄
-       ========================================================================== */
     .nav-item {
       background: none;
       border: none;
@@ -2269,207 +2249,10 @@
     .nav-item.active span { font-weight: 700; }
     .nav-item:active { transform: scale(0.93); }
 
-    /* 手機／窄螢幕開啟：移除外框與動態島，自動滿版自適應 */
-    @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
-      html, body {
-        width: 100%;
-        height: 100%;
-        min-height: 100dvh;
-        margin: 0;
-        padding: 0;
-        background: #ffffff;
-        overflow: hidden;
-      }
-
-      .iphone16-stage {
-        padding: 0;
-        min-height: 100dvh;
-        align-items: stretch;
-      }
-
-      .iphone16-scale-wrap {
-        width: 100% !important;
-        height: 100dvh !important;
-        transform: none !important;
-      }
-
-      .iphone16-frame,
-      .phone-frame {
-        width: 100% !important;
-        height: 100dvh !important;
-        max-width: 100% !important;
-        max-height: 100dvh !important;
-        padding: 0 !important;
-        border: none !important;
-        outline: none !important;
-        border-radius: 0 !important;
-        background: #ffffff !important;
-        box-shadow: none !important;
-        transform: none !important;
-      }
-
-      .iphone16-frame::before,
-      .iphone16-frame::after,
-      .iphone16-island,
-      .phone-frame::before,
-      .phone-frame::after {
-        display: none !important;
-        content: none !important;
-      }
-
-      #page-home .home-content {
-        padding: 24px 24px 16px;
-        overflow: hidden;
-      }
-
-      #page-home .booking-entry-card,
-      #page-home .section-title,
-      #page-home #carousel-hot,
-      #page-home #carousel-event {
-        position: static;
-        width: 100%;
-        left: auto;
-        top: auto;
-      }
-
-      #page-home .booking-entry-card {
-        height: 60px;
-        margin-bottom: 20px;
-      }
-
-      #page-home .section-title { margin-bottom: 10px; }
-
-      #page-home #carousel-hot,
-      #page-home #carousel-event {
-        height: 200px;
-        margin-bottom: 20px;
-      }
-
-      .iphone16-screen {
-        width: 100% !important;
-        height: 100dvh !important;
-        border-radius: 0 !important;
-      }
-    }
-
-    /* 最後覆蓋：網頁版置中、線條粗細補償、首頁鎖定不拖動、訂票欄 313x60 @ y137 */
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      margin: 0 !important;
-      padding: 0 !important;
-      background-color: #26232C;
-      overflow: hidden !important;
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-    }
-
-    #phone-frame {
-      margin: 0 !important;
-      flex-shrink: 0;
-      border-radius: 48px;
-      border: 10px solid #0b0c0e;
-      transform: scale(var(--device-scale, 1)) !important;
-      transform-origin: center center !important;
-    }
-
-    #phone-frame .booking-entry-card,
-    #phone-frame .carousel-box,
-    #phone-frame .selector-card,
-    #phone-frame .ticket-card,
-    #phone-frame .time-pill-item {
-      border-width: 2.2px !important;
-    }
-
-    #page-home .home-content {
-      position: relative !important;
-      width: 393px !important;
-      height: 664px !important;
-      padding: 0 !important;
-      overflow: hidden !important;
-      touch-action: manipulation !important;
-    }
-
-    #page-home .booking-entry-card {
-      position: absolute !important;
-      top: 27px !important;
-      left: 30px !important;
-      width: 313px !important;
-      height: 60px !important;
-      margin: 0 !important;
-      padding: 0 24px 0 36px !important;
-    }
-
-    #page-home .section-title:nth-of-type(1) {
-      position: absolute !important;
-      top: 111px !important;
-      left: 30px !important;
-      margin: 0 !important;
-    }
-
-    #page-home #carousel-hot {
-      position: absolute !important;
-      top: 141px !important;
-      left: 30px !important;
-      width: 313px !important;
-      height: 210px !important;
-      margin: 0 !important;
-    }
-
-    #page-home .section-title:nth-of-type(2) {
-      position: absolute !important;
-      top: 369px !important;
-      left: 30px !important;
-      margin: 0 !important;
-    }
-
-    #page-home #carousel-event {
-      position: absolute !important;
-      top: 397px !important;
-      left: 30px !important;
-      width: 313px !important;
-      height: 210px !important;
-      margin: 0 !important;
-    }
-
-    @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
-      html, body {
-        width: 100% !important;
-        height: 100dvh !important;
-        background-color: #26232C !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        overflow: hidden !important;
-      }
-
-      /* 保留 393×852 原生比例，交給 JS 的 --device-scale 等比例貼合視窗 */
-      #phone-frame {
-        width: 393px !important;
-        height: 852px !important;
-        border: none !important;
-        outline: none !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
-        transform: scale(var(--device-scale, 1)) !important;
-        transform-origin: center center !important;
-      }
-
-      #phone-frame::before {
-        display: none !important;
-        content: none !important;
-      }
-
-      /* 保持首頁原本的精準絕對定位，不跑版 */
-      #page-home .home-content {
-        width: 393px !important;
-        height: 664px !important;
-        padding: 0 !important;
-      }
-    }
-
-button,
+    /* ==========================================================================
+       9. 手機點擊優化與響應式等比縮放
+       ========================================================================== */
+    button,
     .selector-card,
     .option-item,
     .time-pill-item,
@@ -2485,10 +2268,33 @@ button,
       user-select: none;
     }
 
-    #phone-frame {
-      pointer-events: auto !important;
-    }
+    @media (max-width: 768px) and (pointer: coarse), (max-width: 520px) {
+      html, body {
+        width: 100%;
+        height: 100dvh;
+        background-color: #26232C;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
 
+      #phone-frame {
+        width: 393px;
+        height: 852px;
+        border: none;
+        outline: none;
+        border-radius: 0;
+        box-shadow: none;
+        transform: scale(var(--device-scale, 1));
+        transform-origin: center center;
+      }
+
+      #phone-frame::before {
+        display: none;
+        content: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -4283,6 +4089,7 @@ button,
     ];
 
     let openHistoryIds = new Set();
+    let pendingReorderId = null;
 
     function findFoodItemById(itemId) {
       for (const cat of FOOD_MENU_DATA) {
@@ -4341,8 +4148,6 @@ button,
         if (cardEl) cardEl.classList.add('open');
       }
     }
-
-    let pendingReorderId = null;
 
     function reorderFromHistory(orderId) {
       const target = foodHistoryOrders.find(o => o.id === orderId);
@@ -4839,21 +4644,26 @@ button,
       const frame = document.getElementById('phone-frame');
       if (!frame) return;
       const syncScale = () => {
-        const viewW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
-        const viewH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const frame = document.getElementById('phone-frame');
+      if (!frame) return;
 
-        const isMobile = window.matchMedia('(max-width: 768px) and (pointer: coarse), (max-width: 520px)').matches;
+      const vv = window.visualViewport;
+      const viewW = vv ? vv.width : document.documentElement.clientWidth;
+      const viewH = vv ? vv.height : document.documentElement.clientHeight;
 
-        // 手機拿掉外框後直接依 393x852 貼齊真實可視區域；電腦保留外框留白
-        const baseW = isMobile ? 393 : 425;
-        const baseH = isMobile ? 852 : 884;
-        const pad = isMobile ? 0 : 32;
+      const isMobile = window.matchMedia('(max-width: 768px) and (pointer: coarse), (max-width: 520px)').matches;
 
-        const scale = Math.min((viewW - pad) / baseW, (viewH - pad) / baseH);
-        const clamped = isMobile ? scale : Math.min(scale, 1);
+      // 手機拿掉外框後直接依 393x852 貼齊真實可視區域；電腦保留外框留白
+      const baseW = isMobile ? 393 : 425;
+      const baseH = isMobile ? 852 : 884;
+      const pad = isMobile ? 0 : 32;
 
-        document.documentElement.style.setProperty('--device-scale', String(Math.max(clamped, 0.35)));
-      };
+      const rawScale = Math.min((viewW - pad) / baseW, (viewH - pad) / baseH);
+      const clamped = isMobile ? Math.min(rawScale, 1.25) : Math.min(rawScale, 1);
+      const scale = Math.max(clamped, 0.35);
+
+      document.documentElement.style.setProperty('--device-scale', String(scale));
+    };
 
       syncScale();
       window.addEventListener('resize', syncScale, { passive: true });
