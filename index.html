@@ -2249,7 +2249,7 @@
     .nav-item.active span { font-weight: 700; }
     .nav-item:active { transform: scale(0.93); }
 
-    /* ==========================================================================
+   /* ==========================================================================
        9. 手機點擊優化與響應式等比縮放
        ========================================================================== */
     button,
@@ -2274,65 +2274,30 @@
         height: 100%;
         margin: 0;
         padding: 0;
-        background-color: #EDEAF1;
+        background-color: var(--color-header-bg);
         overflow: hidden;
+        position: fixed;
+        inset: 0;
       }
 
       #phone-frame {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100svh;
+        position: relative;
+        width: 393px;
+        height: 852px;
+        max-width: none;
+        max-height: none;
         border: none;
         outline: none;
         border-radius: 0;
         box-shadow: none;
-        transform: none !important;
-        display: flex;
-        flex-direction: column;
-      }
-
-      #phone-frame .page {
-        flex: 1 1 auto;
-        min-height: 0;
-        width: 100%;
+        transform: scale(var(--device-scale, 1));
+        transform-origin: center center;
       }
 
       #phone-frame::before,
       #phone-frame::after {
         display: none;
         content: none;
-      }
-
-      #page-home .home-content {
-        width: 100%;
-        left: 0;
-        height: auto;
-      }
-
-      #page-home .booking-entry-card,
-      #page-home #carousel-hot,
-      #page-home #carousel-event {
-        width: calc(100% - 60px);
-        left: 30px;
-      }
-
-      .seat-zoom-viewport {
-        width: 100%;
-        height: min(430px, 50dvh);
-      }
-
-      .time-dropdown.open,
-      .movie-dropdown.open,
-      .cinema-dropdown.open {
-        max-height: min(320px, 38dvh);
-      }
-
-      .bottom-nav {
-        height: calc(68px + env(safe-area-inset-bottom, 0px));
-        min-height: calc(68px + env(safe-area-inset-bottom, 0px));
-        padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
       }
     }
   </style>
@@ -2939,12 +2904,6 @@
       const targetPage = document.getElementById(pageId);
       if (targetPage) {
         targetPage.classList.add('active');
-      }
-
-      if (pageId === 'page-booking') {
-        clearMovieSelectionOnly();
-        resetTimeAndTicketSelections();
-        renderMovieOptions('');
       }
 
       const navTargetId = (
