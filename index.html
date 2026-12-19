@@ -568,13 +568,14 @@
 
     .search-clear-btn {
       display: none;
-      background: #E6E3EC;
-      color: var(--color-ink);
+      background: transparent;
+      color: var(--color-header-bg);
       border: none;
-      width: 18px;
-      height: 18px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      font-size: 11px;
+      font-size: 14px;
+      font-weight: 700;
       line-height: 1;
       cursor: pointer;
       align-items: center;
@@ -583,6 +584,20 @@
     }
 
     .search-clear-btn.visible { display: flex; }
+
+    /* 把瀏覽器預設的搜尋清除叉叉改成紫色 (#533E6C) */
+    .movies-search-input::-webkit-search-cancel-button,
+    .movie-search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 12px 12px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23533E6C' stroke-width='2.8' stroke-linecap='round'%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3C/svg%3E");
+    }
 
     .movie-list-wrapper {
       flex: 1;
@@ -2249,7 +2264,477 @@
     .nav-item.active span { font-weight: 700; }
     .nav-item:active { transform: scale(0.93); }
 
-   /* ==========================================================================
+    /* ==========================================================================
+       8-1. 電影總覽與詳情頁
+       ========================================================================== */
+    .movies-view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .movies-view.active {
+      display: flex;
+    }
+
+    .movies-tabs {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 20px 24px 12px 24px;
+      flex-shrink: 0;
+    }
+
+    .movies-tab-btn {
+      background: none;
+      border: none;
+      font-size: 17px;
+      font-weight: 700;
+      color: #B4B8C2;
+      cursor: pointer;
+      padding: 6px 12px;
+      letter-spacing: 0.5px;
+      transition: color 0.15s ease;
+    }
+
+    .movies-tab-btn.active {
+      color: var(--color-ink);
+    }
+
+    .movies-cinema-panel {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 17px 20px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .movies-cinema-card {
+      width: 100%;
+      height: 76px;
+      border: 2.2px solid var(--color-ink);
+      border-radius: 24px;
+      background-color: #FFFFFF;
+      padding: 0 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .movies-cinema-card .label {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      flex-shrink: 0;
+    }
+
+    .movies-cinema-card .value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-header-bg);
+      text-align: right;
+    }
+
+    .movies-cinema-list-box {
+      width: 100%;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      background-color: #FFFFFF;
+      padding: 22px 26px;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .movies-cinema-next-btn {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.14);
+      transition: transform 0.15s ease;
+    }
+
+    .movies-cinema-next-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* 電影列表頁 */
+    .movies-list-header {
+      position: relative;
+      height: 150px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .movies-current-cinema-title {
+      position: absolute;
+      top: 32px; /* 110 + 32 = y142 */
+      left: 0;
+      right: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-ink);
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .movies-search-bar {
+      position: absolute;
+      top: 85px; /* 110 + 85 = y195 */
+      left: 24px;
+      right: 24px;
+      height: 44px;
+      border: 1.4px solid var(--color-ink);
+      border-radius: 22px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #FFFFFF;
+    }
+
+    .movies-search-bar svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--color-ink);
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    .movies-search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-ink);
+      background: transparent;
+    }
+
+    .movies-search-input::placeholder {
+      color: var(--color-placeholder);
+    }
+
+    .movies-grid-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 0 24px 28px 24px;
+      scrollbar-width: none;
+    }
+
+    .movies-grid-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .movies-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 146px);
+      justify-content: space-between;
+      row-gap: 24px;
+    }
+
+    .movie-grid-card {
+      width: 146px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .movie-grid-poster {
+      width: 146px;
+      height: 216px;
+      border-radius: 20px;
+      background-color: #DCDCDC;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .movie-grid-poster img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .movie-grid-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.38;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    /* 電影詳情頁 */
+    .movie-detail-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px 20px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: none;
+    }
+
+    .movie-detail-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .movie-detail-tabs {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin: 4px 0 18px 0;
+      flex-shrink: 0;
+    }
+
+    .movie-detail-tab-btn {
+      background: none;
+      border: none;
+      font-size: 17px;
+      font-weight: 700;
+      color: #B4B8C2;
+      cursor: pointer;
+      padding: 6px 14px;
+    }
+
+    .movie-detail-tab-btn.active {
+      color: var(--color-ink);
+    }
+
+    .movie-detail-booking-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      padding-bottom: 72px;
+    }
+
+    .movie-detail-intro-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-bottom: 16px;
+    }
+
+    .movie-intro-banner {
+      width: 100%;
+      height: 170px;
+      border-radius: 14px;
+      background-color: #DCDCDC;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .movie-intro-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .movie-intro-meta {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.75;
+    }
+
+    .movie-intro-synopsis {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.7;
+    }
+
+    /* 電影詳情頁跳轉確認視窗 */
+    #md-jump-confirm-backdrop .food-confirm-btn {
+      color: #B4B8C2;
+      transition: color 0.15s ease;
+    }
+
+    #md-jump-confirm-backdrop .food-confirm-btn.active,
+    #md-jump-confirm-backdrop .food-confirm-btn:active {
+      color: var(--color-ink);
+    }
+
+    /* 依片名搜尋分頁 */
+    .movies-title-panel {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .movies-title-search-wrap {
+      padding: 6px 24px 18px 24px;
+      flex-shrink: 0;
+    }
+
+    .movies-title-search-bar {
+      width: 100%;
+      height: 44px;
+      border: 1.4px solid var(--color-ink);
+      border-radius: 22px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #FFFFFF;
+    }
+
+    .movies-title-search-bar svg {
+      width: 18px;
+      height: 18px;
+      stroke: var(--color-ink);
+      fill: none;
+      stroke-width: 1.8;
+      flex-shrink: 0;
+    }
+
+    /* 詳情頁「選擇影院」展開清單（依片名搜尋進入時啟用） */
+    .md-cinema-dropdown {
+      display: none;
+      position: absolute;
+      top: 90px;
+      left: 0;
+      width: 100%;
+      height: 296px;
+      background-color: #FFFFFF;
+      border: 2px solid var(--color-ink);
+      border-radius: 26px;
+      padding: 22px 16px 22px 28px;
+      z-index: 16;
+      box-shadow: 0 8px 20px rgba(45, 27, 66, 0.08);
+    }
+
+    .md-cinema-dropdown.open {
+      display: flex;
+      animation: dropdownFadeIn 0.16s ease-out;
+    }
+
+    .md-cinema-dropdown .cinema-list {
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 16px;
+      scrollbar-width: none;
+    }
+
+    .md-cinema-dropdown .cinema-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ==========================================================================
+       8-2. 購餐獨立分頁（首頁 → 餐點選擇 → 付款）
+       ========================================================================== */
+    .standalone-food-view {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+      background-color: #FFFFFF;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .standalone-food-view.active {
+      display: flex;
+    }
+
+    .sf-home-content {
+      flex: 1;
+      padding: 20px 17px 24px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .sf-home-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sf-banner-box {
+      width: 100%;
+      height: 162px;
+      border-radius: 18px;
+      background-color: #D8D8D8;
+      overflow: hidden;
+      flex-shrink: 0;
+      margin-bottom: 6px;
+    }
+
+    .sf-banner-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sf-home-next-btn {
+      position: absolute;
+      right: 22px;
+      bottom: 22px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      opacity: 0.42;
+      pointer-events: none;
+      box-shadow: 0 6px 16px rgba(45, 27, 66, 0.14);
+      transition: opacity 0.18s ease, transform 0.15s ease;
+      z-index: 10;
+    }
+
+    .sf-home-next-btn.ready {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sf-home-next-btn.ready:active {
+      transform: scale(0.93);
+    }
+
+    .sf-pickup-info-card {
+      padding: 4px 0 14px 0;
+      border-bottom: 1px solid #DFDCE4;
+      margin-bottom: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+      line-height: 1.9;
+    }
+
+    /* ==========================================================================
        9. 手機點擊優化與響應式等比縮放
        ========================================================================== */
     button,
@@ -2824,15 +3309,386 @@
       </main>
     </section>
 
-    <!-- 頁面 3～6：底部功能狀態欄其他分頁 -->
+    <!-- 頁面 3：電影總覽與詳情頁 -->
     <section id="page-movies" class="page">
-      <header class="app-header"><h1>電影</h1></header>
-      <div class="placeholder-page-body">電影總覽頁面</div>
+      <header class="app-header">
+        <h1 id="movies-header-title">電影</h1>
+        <button
+          type="button"
+          class="back-btn"
+          id="movies-header-back-btn"
+          style="display: none;"
+          aria-label="返回上一頁"
+          onclick="handleMoviesBack()"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>電影</span>
+        </button>
+      </header>
+
+      <!-- 狀態 1：依影城搜尋 / 依片名搜尋 -->
+      <div class="movies-view active" id="movies-view-home">
+        <div class="movies-tabs">
+          <button type="button" class="movies-tab-btn active" id="movies-tab-cinema" onclick="switchMoviesSearchTab('cinema')">依影城搜尋</button>
+          <button type="button" class="movies-tab-btn" id="movies-tab-title" onclick="switchMoviesSearchTab('title')">依片名搜尋</button>
+        </div>
+
+        <div class="movies-cinema-panel" id="movies-panel-cinema">
+          <div class="movies-cinema-card">
+            <span class="label">當前影城：</span>
+            <span class="value" id="movies-current-cinema-value">台北長春國賓影城</span>
+          </div>
+          <div class="movies-cinema-list-box">
+            <ul class="cinema-list" id="movies-cinema-list"></ul>
+          </div>
+          <button
+            type="button"
+            class="movies-cinema-next-btn"
+            aria-label="前往該影城電影列表"
+            onclick="openMoviesListView()"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <div class="movies-title-panel" id="movies-panel-title" style="display: none;">
+          <div class="movies-title-search-wrap">
+            <div class="movies-title-search-bar">
+              <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7.5"></circle>
+                <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+              </svg>
+              <input
+                type="search"
+                class="movies-search-input"
+                id="movies-title-search-input"
+                placeholder="輸入電影名稱"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                autocomplete="off"
+                oninput="renderMoviesTitleGrid()"
+              />
+            </div>
+          </div>
+          <div class="movies-grid-scroll">
+            <div class="movies-grid" id="movies-title-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 狀態 2：選擇影城後的電影列表 -->
+      <div class="movies-view" id="movies-view-list">
+        <div class="movies-list-header">
+          <div class="movies-current-cinema-title" id="movies-list-cinema-heading">當前影城：台北長春國賓影城</div>
+          <div class="movies-search-bar">
+            <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7.5"></circle>
+              <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+            </svg>
+            <input
+              type="search"
+              class="movies-search-input"
+              id="movies-list-search-input"
+              placeholder="輸入電影名稱"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              autocomplete="off"
+              oninput="renderMoviesGrid()"
+            />
+          </div>
+        </div>
+        <div class="movies-grid-scroll">
+          <div class="movies-grid" id="movies-grid"></div>
+        </div>
+      </div>
+
+      <!-- 狀態 3：電影詳情（訂票 / 簡介） -->
+      <div class="movies-view" id="movies-view-detail">
+        <div class="movie-detail-scroll">
+          <div class="ticket-movie-hero" style="padding: 0 4px; margin-bottom: 16px;">
+            <div class="ticket-poster-box">
+              <img
+                id="md-poster-img"
+                src=""
+                alt="電影海報"
+                onerror="this.style.display='none'"
+                onload="this.style.display='block'"
+              />
+            </div>
+            <div class="ticket-movie-info">
+              <h2 class="ticket-movie-title" id="md-movie-title">破墓</h2>
+              <div class="ticket-movie-meta">
+                <div>上映日期：<span id="md-release-date">2024-03-18</span></div>
+                <div>電影時長：<span id="md-duration"><strong>2</strong> hr <strong>14</strong> min</span></div>
+              </div>
+              <div class="ticket-movie-tags" id="md-movie-tags"></div>
+            </div>
+          </div>
+
+          <div class="movie-detail-tabs">
+            <button type="button" class="movie-detail-tab-btn active" id="md-tab-booking" onclick="switchMovieDetailTab('booking')">訂票</button>
+            <button type="button" class="movie-detail-tab-btn" id="md-tab-intro" onclick="switchMovieDetailTab('intro')">簡介</button>
+          </div>
+
+          <!-- 訂票頁籤 -->
+          <div class="movie-detail-booking-panel" id="md-panel-booking">
+            <div class="selector-group" id="md-cinema-group">
+              <div class="selector-card" id="md-card-cinema" onclick="toggleMdCinemaDropdown(event)">
+                <span class="selector-label">選擇影院</span>
+                <span class="selector-value" id="md-booking-cinema">台北長春國賓影城</span>
+              </div>
+              <div class="md-cinema-dropdown" id="md-cinema-dropdown" onclick="event.stopPropagation()">
+                <ul class="cinema-list" id="md-cinema-list" onscroll="updateMdCinemaScrollbar()"></ul>
+                <div class="custom-scrollbar-track" id="md-cinema-scroll-track">
+                  <div class="custom-scrollbar-thumb" id="md-cinema-scroll-thumb"></div>
+                </div>
+              </div>
+            </div>
+            <div class="selector-group">
+              <div class="selector-card" style="cursor: default;">
+                <span class="selector-label">選擇電影</span>
+                <span class="selector-value" id="md-booking-movie">破墓</span>
+              </div>
+            </div>
+            <div class="selector-group" id="md-time-group">
+              <div class="selector-card" id="md-card-time" onclick="toggleMdTimeDropdown(event)">
+                <span class="selector-label">選擇時間</span>
+                <span class="selector-value placeholder" id="md-value-time">選擇場次</span>
+              </div>
+              <div class="time-dropdown" id="md-time-dropdown" onclick="event.stopPropagation()">
+                <div class="time-dropdown-header" id="md-time-dropdown-header">
+                  <span class="time-dropdown-title">選擇日期</span>
+                </div>
+                <div class="time-list-wrapper">
+                  <ul class="time-pill-list" id="md-time-pill-list"></ul>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="booking-next-btn"
+              id="md-booking-next-btn"
+              aria-label="前往選擇票種"
+              onclick="proceedFromMovieDetailBooking()"
+            >
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- 簡介頁籤 -->
+          <div class="movie-detail-intro-panel" id="md-panel-intro" style="display: none;">
+            <div class="movie-intro-banner">
+              <img
+                id="md-intro-banner-img"
+                src=""
+                alt="電影劇照"
+                onerror="this.style.display='none'"
+                onload="this.style.display='block'"
+              />
+            </div>
+            <div class="movie-intro-meta" id="md-intro-meta"></div>
+            <div class="movie-intro-synopsis" id="md-intro-synopsis"></div>
+          </div>
+        </div>
+
+        <!-- 跳轉確認視窗 -->
+        <div class="food-confirm-backdrop" id="md-jump-confirm-backdrop" onclick="closeMdJumpConfirm(event)">
+          <div class="food-confirm-dialog" onclick="event.stopPropagation()">
+            <div class="food-confirm-text">是否跳轉至訂票頁面</div>
+            <div class="food-confirm-divider"></div>
+            <div class="food-confirm-actions">
+              <button type="button" class="food-confirm-btn" id="md-jump-cancel-btn" onclick="selectMdJumpAction('cancel')">取消</button>
+              <button type="button" class="food-confirm-btn" id="md-jump-confirm-btn" onclick="selectMdJumpAction('confirm')">確定</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="page-food" class="page">
-      <header class="app-header"><h1>購餐</h1></header>
-      <div class="placeholder-page-body">線上購餐頁面</div>
+    <!-- 頁面 4～6：底部功能狀態欄其他分頁 -->
+   <section id="page-food" class="page">
+      <header class="app-header">
+        <button
+          type="button"
+          class="back-btn"
+          id="sf-header-back-btn"
+          aria-label="返回"
+          onclick="handleStandaloneFoodBack()"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span id="sf-header-title">購餐</span>
+        </button>
+      </header>
+
+      <!-- 狀態 1：購餐首頁（宣傳圖 + 選影城 + 選取餐日期） -->
+      <div class="standalone-food-view active" id="sf-view-home">
+        <main class="sf-home-content">
+          <div class="sf-banner-box">
+            <img
+              src="images/food-banner.jpg"
+              alt="購餐宣傳圖"
+              onerror="this.style.display='none'"
+            />
+          </div>
+
+          <div class="selector-group" id="sf-cinema-group">
+            <div class="selector-card" onclick="toggleSfCinemaDropdown(event)">
+              <span class="selector-label">選擇影院</span>
+              <span class="selector-value placeholder" id="sf-value-cinema">選擇影院</span>
+            </div>
+            <div class="cinema-dropdown" id="sf-cinema-dropdown" onclick="event.stopPropagation()">
+              <ul class="cinema-list" id="sf-cinema-list"></ul>
+            </div>
+          </div>
+
+          <div class="selector-group" id="sf-date-group">
+            <div class="selector-card" onclick="toggleSfDateDropdown(event)">
+              <span class="selector-label">取餐日期</span>
+              <span class="selector-value placeholder" id="sf-value-date">選擇日期</span>
+            </div>
+            <div class="time-dropdown" id="sf-date-dropdown" onclick="event.stopPropagation()">
+              <div class="time-dropdown-header">
+                <span class="time-dropdown-title">選擇取餐日期</span>
+              </div>
+              <div class="time-list-wrapper">
+                <ul class="time-pill-list" id="sf-date-pill-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="sf-home-next-btn"
+            id="sf-home-next-btn"
+            aria-label="前往餐點選擇"
+            onclick="openStandaloneFoodMenu()"
+          >
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="12" x2="19" y2="12"></line>
+              <polyline points="13 6 19 12 13 18"></polyline>
+            </svg>
+          </button>
+        </main>
+      </div>
+
+      <!-- 狀態 2：餐點選擇（菜單 / 歷史訂單） -->
+      <div class="standalone-food-view" id="sf-view-menu">
+        <main class="food-selection-content">
+          <div class="food-tabs">
+            <button type="button" class="food-tab-btn active" id="sf-tab-menu" onclick="switchSfFoodTab('menu')">菜單</button>
+            <button type="button" class="food-tab-btn" id="sf-tab-history" onclick="switchSfFoodTab('history')">歷史訂單</button>
+          </div>
+
+          <div class="food-scroll-area" id="sf-menu-container"></div>
+          <div class="food-history-area" id="sf-history-container" style="display: none;"></div>
+          <div class="food-detail-backdrop" id="sf-detail-backdrop" onclick="closeSfFoodDetail(event)"></div>
+          <div class="food-detail-popover" id="sf-detail-popover" onclick="event.stopPropagation()"></div>
+
+          <div class="food-bottom-bar">
+            <div class="ticket-summary-box">
+              <div class="ticket-total-amount" id="sf-total-amount">金額：0 元</div>
+              <div class="ticket-total-sub">
+                <span id="sf-total-count">共 0 項</span>
+                <button
+                  type="button"
+                  class="ticket-detail-toggle"
+                  id="sf-detail-toggle"
+                  onclick="toggleSfFoodDetail(event)"
+                >
+                  <span>詳情</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="18 15 12 9 6 15"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="ticket-next-btn disabled"
+              id="sf-menu-next-btn"
+              aria-label="前往付款"
+              onclick="openStandaloneFoodPayment()"
+            >
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="12" x2="19" y2="12"></line>
+                <polyline points="13 6 19 12 13 18"></polyline>
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              class="ticket-close-detail-btn"
+              id="sf-close-detail-btn"
+              aria-label="關閉餐點明細"
+              onclick="closeSfFoodDetail(event)"
+            >
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </main>
+      </div>
+
+      <!-- 狀態 3：購餐付款頁面 -->
+      <div class="standalone-food-view" id="sf-view-payment">
+        <main class="payment-content">
+          <div class="payment-scroll-area" id="sf-payment-scroll-area"></div>
+
+          <div class="payment-bottom-fixed">
+            <div class="pay-grand-total-row">
+              <span>合計金額：</span>
+              <span class="val-yellow-lg" id="sf-pay-grand-total">0元</span>
+            </div>
+
+            <div class="pay-form-row">
+              <span class="pay-form-label">支付方式：</span>
+              <div class="pay-method-group">
+                <button type="button" class="pay-method-btn active" id="sf-pay-method-card" onclick="selectSfPaymentMethod('card')">信用卡</button>
+                <button type="button" class="pay-method-btn" id="sf-pay-method-stored" onclick="selectSfPaymentMethod('stored')">儲值卡</button>
+              </div>
+            </div>
+
+            <div class="pay-form-row">
+              <span class="pay-form-label">手機載具：</span>
+              <input
+                type="text"
+                class="pay-carrier-input"
+                id="sf-pay-carrier-input"
+                placeholder="選填，例如 /AB12345"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="pay-confirm-row">
+              <button type="button" class="pay-confirm-btn" onclick="handleSfConfirmPayment()">確認付款</button>
+            </div>
+          </div>
+
+          <div class="pay-complete-backdrop" id="sf-pay-complete-backdrop">
+            <div class="pay-complete-dialog" onclick="event.stopPropagation()">
+              <div class="pay-complete-text">已完成付款</div>
+              <div class="pay-complete-divider"></div>
+              <button type="button" class="pay-complete-btn" onclick="finishSfPayment()">確定</button>
+            </div>
+          </div>
+        </main>
+      </div>
     </section>
 
     <section id="page-tickets" class="page">
@@ -2928,6 +3784,11 @@
 
     function switchTab(buttonEl) {
       goToPage(buttonEl.dataset.target);
+      if (buttonEl.dataset.target === 'page-movies') {
+        openMoviesHomeView();
+      } else if (buttonEl.dataset.target === 'page-food') {
+        openStandaloneFoodHome();
+      }
     }
 
     function createCarousel(containerId, intervalMs = 3500) {
@@ -3040,6 +3901,7 @@
       selectedSeats = [];
       updateTicketSummary();
     }
+
     function selectCinema(cinemaName) {
       const changed = selectedCinema !== cinemaName;
       selectedCinema = cinemaName;
@@ -3477,6 +4339,26 @@
       if (!event.target.closest('#cinema-group')) closeCinemaDropdown();
       if (!event.target.closest('#movie-group')) closeMovieDropdown();
       if (!event.target.closest('#time-group')) closeTimeDropdown();
+      if (!event.target.closest('#md-cinema-group')) {
+        const mdCinemaDrop = document.getElementById('md-cinema-dropdown');
+        if (mdCinemaDrop) mdCinemaDrop.classList.remove('open');
+      }
+      if (!event.target.closest('#md-time-group')) {
+        const mdDrop = document.getElementById('md-time-dropdown');
+        if (mdDrop) mdDrop.classList.remove('open');
+      }
+      if (!event.target.closest('#sf-cinema-group')) {
+        const sfCinemaDrop = document.getElementById('sf-cinema-dropdown');
+        if (sfCinemaDrop) sfCinemaDrop.classList.remove('open');
+      }
+      if (!event.target.closest('#sf-date-group')) {
+        const sfDateDrop = document.getElementById('sf-date-dropdown');
+        if (sfDateDrop) sfDateDrop.classList.remove('open');
+      }
+      if (!event.target.closest('#md-time-group')) {
+        const mdDrop = document.getElementById('md-time-dropdown');
+        if (mdDrop) mdDrop.classList.remove('open');
+      }
       if (!event.target.closest('#movie-search-input')) movieSearchInputEl.blur();
     });
 
@@ -4656,7 +5538,6 @@
       saveOrderToHistory(foodCounts);
       foodCounts = {};
 
-      // 只保留已記錄的影城，清空電影與時間
       selectedMovie = null;
       if (movieValueEl) {
         movieValueEl.textContent = '選擇電影';
@@ -4670,10 +5551,901 @@
       goToPage('page-home');
     }
 
+    /* ==========================================================================
+       電影總覽頁邏輯（依影城搜尋 → 電影列表 → 詳情／簡介／訂票 → 跳轉確認）
+       ========================================================================== */
+    const MOVIE_INTRO_DB = {
+      '破墓': {
+        director: '張宰賢',
+        cast: '崔岷植、金高銀、李到晛、柳海真',
+        genre: '懸疑驚悚／劇情',
+        synopsis: '洛杉磯富裕家族接連遭遇超自然事件，找來女巫花林與法師奉吉調查，卻牽扯出家族祖墳的禁忌往事，迫使眾人展開開棺與破煞行動。'
+      },
+      '排球少年！！垃圾場的決戰': {
+        director: '滿仲勸',
+        cast: '村瀨步、石川界人、梶裕貴、中村悠一',
+        genre: '運動／動畫',
+        synopsis: '烏野高中與音駒高中終於在全國大賽迎來宿命對決。沒有重播、沒有喘息的「垃圾場的決戰」，在極限攻防中考驗雙方的默契與信念。'
+      },
+      '排球少年！！VS 小巨人': {
+        director: '滿仲勸',
+        cast: '村瀨步、石川界人、齊藤壯馬、內山昂輝',
+        genre: '運動／動畫',
+        synopsis: '春高賽程推進至關鍵階段，日向翔陽與影山飛雄迎來備受矚目的強敵交鋒，在球場正面上演速度、高度與意志力的正面碰撞。'
+      },
+      '名偵探柯南：100萬美元的五稜星': {
+        director: '永岡智佳',
+        cast: '高山南、山口勝平、山崎和佳奈、堀川亮',
+        genre: '推理／動畫',
+        synopsis: '怪盜基德向北海道函館的斧江財團發出預告信，目標直指與新選組相關的日本刀。柯南與服部平次循線追查，揭開橫跨百年的秘密與殺機。'
+      },
+      '芙莉歐莎：瘋狂麥斯傳奇篇章': {
+        director: '喬治米勒',
+        cast: '安雅泰勒喬伊、克里斯漢斯沃、湯姆伯克',
+        genre: '動作／科幻冒險',
+        synopsis: '年幼的芙莉歐莎自綠地家園被擄走，捲入軍閥狄門特斯與不死老 Joe 的霸權紛爭。她在殘酷廢土中學會生存，並踏上漫長的復仇之路。'
+      },
+      '腦筋急轉彎 2': {
+        director: '凱爾曼',
+        cast: '艾咪波勒、瑪雅霍克、肯辛頓托曼、麗莎拉琵拉',
+        genre: '喜劇／動畫',
+        synopsis: '萊莉升上高中、迎來青春期，大腦總部突然進駐阿焦、阿慕、阿羞與阿廢等新情緒。原本的平衡被打破，樂樂必須在混亂中守護真正的自我。'
+      },
+      '哥吉拉與金剛：新帝國': {
+        director: '亞當溫高德',
+        cast: '蕾貝卡霍爾、布萊恩泰瑞亨利、丹史蒂文斯、陳法拉',
+        genre: '動作／科幻怪獸',
+        synopsis: '地心世界傳來未知警訊，金剛在探索家鄉時遭遇更強大的威脅，哥吉拉也隨之甦醒。兩大巨獸被迫放下對立，聯手對抗足以改寫世界秩序的新帝國。'
+      },
+      '鬼滅之刃：無限城篇': {
+        director: '外崎春雄',
+        cast: '花江夏樹、鬼頭明里、下野紘、松岡禎丞',
+        genre: '奇幻動作／動畫',
+        synopsis: '鬼殺隊與柱總動員闖入鬼舞辻無慘的大本營「無限城」，在瞬息萬變的空間迷宮中與上弦鬼展開賭上性命的終極決戰。'
+      },
+      '鬼才之道': {
+        director: '徐漢強',
+        cast: '陳柏霖、張榕容、王淨、姚以緹',
+        genre: '喜劇／靈異',
+        synopsis: '陰間的都市傳說也需要 KPI！過氣厲鬼凱薩琳為了保住棲身之所，帶著菜鳥女鬼同學一路打拚，試圖在競爭激烈的嚇人排行榜殺出重圍。'
+      },
+      '角頭－大橋頭': {
+        director: '姜瑞智、姚宏易',
+        cast: '王陽明、張懷秋、高捷、龍天翔',
+        genre: '犯罪／劇情',
+        synopsis: '故事回到角頭版圖尚未定局的年代，Michael 的出現打破大橋頭與各勢力之間的脆弱平衡，兄弟情誼與利益衝突在街頭全面引爆。'
+      },
+      '猩球崛起：王國誕生': {
+        director: '威斯鮑爾',
+        cast: '歐文提格、芙蕾雅艾倫、凱文杜蘭、彼得麥克尼科爾',
+        genre: '科幻／冒險',
+        synopsis: '凱撒時代過去數百年後，猿類建立繁榮王國，人類則退居陰影。年輕猿類諾亞在追尋真相的旅途中，被迫重新思考兩個物種共存的可能。'
+      },
+      '周處除三害': {
+        director: '黃精甫',
+        cast: '阮經天、袁富華、陳以文、王淨',
+        genre: '動作／犯罪',
+        synopsis: '通緝犯陳桂林得知自己所剩時日無多，決心仿效古人「除三害」，在警方追捕與邪教勢力的漩渦中，用最偏執的方式替自己留下印記。'
+      },
+      '沙丘：第二部': {
+        director: '丹尼維勒納夫',
+        cast: '提摩西夏勒梅、千黛亞、蕾貝卡弗格森、奧斯汀巴特勒',
+        genre: '科幻／史詩冒險',
+        synopsis: '保羅亞崔迪與荃妮及弗雷曼人並肩作戰，在沙漠星球的復仇與預言之間抉擇，同時面對哈肯能家族與皇帝設下的致命棋局。'
+      },
+      '死侍與金鋼狼': {
+        director: '薛恩李維',
+        cast: '萊恩雷諾斯、休傑克曼、艾瑪科林、馬修麥費狄恩',
+        genre: '動作／喜劇',
+        synopsis: '韋德威爾森被時間變異管理局找上，為了拯救所愛之人與所屬時間線，他不得不拖著脾氣火爆的金鋼狼一起踏上跨宇宙的荒誕任務。'
+      },
+      '異形：羅穆路斯': {
+        director: '費德阿瓦雷茲',
+        cast: '卡莉史派妮、大衛榮松、阿奇雷諾、伊莎貝拉莫塞德',
+        genre: '科幻／恐怖',
+        synopsis: '一群年輕拾荒者潛入廢棄太空站尋找逃生設備，卻意外喚醒宇宙中最致命的掠食者，在狹窄艙體裡展開步步驚心的求生戰。'
+      },
+      '荒野機器人': {
+        director: '克里斯桑德斯',
+        cast: '露琵塔尼詠歐、佩德羅帕斯卡、凱特奧康納、比爾奈伊',
+        genre: '冒險／動畫',
+        synopsis: '智慧機器人羅茲因船難流落無人島，在無法理解自然法則的困境中，意外扛起扶養孤雛小灰雁的責任，並與島上生物建立深厚羈絆。'
+      }
+    };
+
+    let currentMoviesView = 'home';
+    let moviesEntryMode = 'cinema'; // 'cinema' | 'title'
+    let detailMovieTitle = null;
+    let mdSelectedDate = null;
+    let mdSelectedShowtime = null;
+
+    function updateMoviesHeader() {
+      const titleEl = document.getElementById('movies-header-title');
+      const backBtnEl = document.getElementById('movies-header-back-btn');
+      const isHome = currentMoviesView === 'home';
+      if (titleEl) titleEl.style.display = isHome ? 'block' : 'none';
+      if (backBtnEl) backBtnEl.style.display = isHome ? 'none' : 'flex';
+    }
+
+    function setMoviesView(viewName) {
+      currentMoviesView = viewName;
+      ['home', 'list', 'detail'].forEach(v => {
+        const el = document.getElementById(`movies-view-${v}`);
+        if (el) el.classList.toggle('active', v === viewName);
+      });
+      updateMoviesHeader();
+    }
+
+    function openMoviesHomeView() {
+      setMoviesView('home');
+      switchMoviesSearchTab(moviesEntryMode);
+    }
+
+    function switchMoviesSearchTab(tab) {
+      moviesEntryMode = tab;
+      const isCinema = tab === 'cinema';
+      document.getElementById('movies-tab-cinema').classList.toggle('active', isCinema);
+      document.getElementById('movies-tab-title').classList.toggle('active', !isCinema);
+      document.getElementById('movies-panel-cinema').style.display = isCinema ? 'flex' : 'none';
+      document.getElementById('movies-panel-title').style.display = isCinema ? 'none' : 'flex';
+
+      if (isCinema) {
+        renderMoviesCinemaSelector();
+      } else {
+        renderMoviesTitleGrid();
+      }
+    }
+
+    function renderMoviesCinemaSelector() {
+      const valEl = document.getElementById('movies-current-cinema-value');
+      const listEl = document.getElementById('movies-cinema-list');
+      if (valEl) valEl.textContent = selectedCinema;
+      if (!listEl) return;
+
+      listEl.innerHTML = '';
+      CINEMA_LIST.forEach(cinemaName => {
+        const li = document.createElement('li');
+        li.className = 'option-item';
+        li.textContent = cinemaName;
+        if (cinemaName === selectedCinema) li.classList.add('selected');
+        li.addEventListener('click', () => {
+          selectedCinema = cinemaName;
+          try {
+            localStorage.setItem(CINEMA_STORAGE_KEY, selectedCinema);
+          } catch (err) {}
+          if (cinemaValueEl) cinemaValueEl.textContent = selectedCinema;
+          renderCinemaOptions();
+          renderMoviesCinemaSelector();
+        });
+        listEl.appendChild(li);
+      });
+    }
+
+    function openMoviesListView() {
+      moviesEntryMode = 'cinema';
+      const headingEl = document.getElementById('movies-list-cinema-heading');
+      if (headingEl) headingEl.textContent = `當前影城：${selectedCinema}`;
+      const inputEl = document.getElementById('movies-list-search-input');
+      if (inputEl) inputEl.value = '';
+      renderMoviesGrid();
+      setMoviesView('list');
+    }
+
+    function buildMovieGridHtml(keyword, sourceMode) {
+      const filtered = SORTED_MOVIE_LIST.filter(t => t.toLowerCase().includes(keyword));
+      if (filtered.length === 0) {
+        return '<div style="grid-column: 1 / -1; text-align:center; color:#868E9B; padding:40px 0; font-size:15px;">找不到符合的電影</div>';
+      }
+      return filtered.map(title => {
+        const displayTitle = formatMovieCardDisplay(title).text;
+        return `
+        <div class="movie-grid-card" onclick="openMovieDetailView('${title.replace(/'/g, "\\'")}', '${sourceMode}')">
+          <div class="movie-grid-poster">
+            <img src="images/海報_${title}.jpg" alt="${title}" onerror="this.style.display='none'" />
+          </div>
+          <div class="movie-grid-title">${displayTitle}</div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function renderMoviesGrid() {
+      const gridEl = document.getElementById('movies-grid');
+      const inputEl = document.getElementById('movies-list-search-input');
+      if (!gridEl) return;
+      const keyword = (inputEl ? inputEl.value : '').trim().toLowerCase();
+      gridEl.innerHTML = buildMovieGridHtml(keyword, 'cinema');
+    }
+
+    function renderMoviesTitleGrid() {
+      const gridEl = document.getElementById('movies-title-grid');
+      const inputEl = document.getElementById('movies-title-search-input');
+      if (!gridEl) return;
+      const keyword = (inputEl ? inputEl.value : '').trim().toLowerCase();
+      gridEl.innerHTML = buildMovieGridHtml(keyword, 'title');
+    }
+
+    function renderMdCinemaOptions() {
+      const listEl = document.getElementById('md-cinema-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      CINEMA_LIST.forEach(cinemaName => {
+        const li = document.createElement('li');
+        li.className = 'option-item';
+        li.textContent = cinemaName;
+        if (cinemaName === selectedCinema) li.classList.add('selected');
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const changed = selectedCinema !== cinemaName;
+          selectedCinema = cinemaName;
+          try {
+            localStorage.setItem(CINEMA_STORAGE_KEY, selectedCinema);
+          } catch (err) {}
+          document.getElementById('md-booking-cinema').textContent = selectedCinema;
+          if (cinemaValueEl) cinemaValueEl.textContent = selectedCinema;
+          renderCinemaOptions();
+          renderMdCinemaOptions();
+          document.getElementById('md-cinema-dropdown').classList.remove('open');
+
+          if (changed) {
+            mdSelectedDate = null;
+            mdSelectedShowtime = null;
+            const timeValEl = document.getElementById('md-value-time');
+            timeValEl.textContent = '選擇場次';
+            timeValEl.classList.add('placeholder');
+            document.getElementById('md-booking-next-btn').classList.remove('visible');
+          }
+        });
+        listEl.appendChild(li);
+      });
+      requestAnimationFrame(updateMdCinemaScrollbar);
+    }
+
+    function updateMdCinemaScrollbar() {
+      const listEl = document.getElementById('md-cinema-list');
+      const trackEl = document.getElementById('md-cinema-scroll-track');
+      const thumbEl = document.getElementById('md-cinema-scroll-thumb');
+      if (!listEl || !trackEl || !thumbEl) return;
+
+      const scrollHeight = listEl.scrollHeight;
+      const clientHeight = listEl.clientHeight;
+      const trackHeight = trackEl.clientHeight;
+      if (scrollHeight <= clientHeight || trackHeight === 0) {
+        thumbEl.style.opacity = '0';
+        return;
+      }
+      thumbEl.style.opacity = '1';
+      const thumbHeight = Math.max(44, (clientHeight / scrollHeight) * trackHeight);
+      const thumbTop = (listEl.scrollTop / (scrollHeight - clientHeight)) * (trackHeight - thumbHeight);
+      thumbEl.style.height = `${thumbHeight}px`;
+      thumbEl.style.top = `${thumbTop}px`;
+    }
+
+    function toggleMdCinemaDropdown(event) {
+      event.stopPropagation();
+      if (moviesEntryMode !== 'title') return; // 依影城進入時影城已固定
+      document.getElementById('md-time-dropdown').classList.remove('open');
+      const dropdownEl = document.getElementById('md-cinema-dropdown');
+      const willOpen = !dropdownEl.classList.contains('open');
+      dropdownEl.classList.toggle('open', willOpen);
+      if (willOpen) {
+        renderMdCinemaOptions();
+      }
+    }
+
+    function openMovieDetailView(movieTitle, sourceMode) {
+      if (sourceMode) moviesEntryMode = sourceMode;
+      detailMovieTitle = movieTitle;
+      mdSelectedDate = null;
+      mdSelectedShowtime = null;
+
+      const meta = MOVIE_META_DB[movieTitle] || {
+        releaseDate: '2026-12-18',
+        hours: 2,
+        mins: 0,
+        tags: ['院線熱映', '國賓首選']
+      };
+
+      const normalizedTitle = String(movieTitle || '').trim();
+      const matchedKey = Object.keys(MOVIE_INTRO_DB).find(
+        k => k.replace(/\s+/g, '') === normalizedTitle.replace(/\s+/g, '')
+      );
+      const intro = (matchedKey && MOVIE_INTRO_DB[matchedKey]) || {
+        director: '敬請期待',
+        cast: '敬請期待',
+        genre: meta.tags[0] || '劇情',
+        synopsis: `《${normalizedTitle}》目前於 ${selectedCinema} 熱映中，歡迎選擇日期與場次立即訂票。`
+      };
+
+      const posterEl = document.getElementById('md-poster-img');
+      posterEl.style.display = 'none';
+      posterEl.src = `images/海報_${movieTitle}.jpg`;
+      document.getElementById('md-movie-title').textContent = movieTitle;
+      document.getElementById('md-release-date').textContent = meta.releaseDate;
+      document.getElementById('md-duration').innerHTML = `<strong>${meta.hours}</strong> hr <strong>${meta.mins}</strong> min`;
+      document.getElementById('md-movie-tags').innerHTML = meta.tags.map(t => `<span>#${t}</span>`).join('');
+
+      const cinemaCardEl = document.getElementById('md-card-cinema');
+      if (cinemaCardEl) {
+        cinemaCardEl.style.cursor = (moviesEntryMode === 'title') ? 'pointer' : 'default';
+      }
+      document.getElementById('md-cinema-dropdown').classList.remove('open');
+      document.getElementById('md-booking-cinema').textContent = selectedCinema;
+      document.getElementById('md-booking-movie').textContent = movieTitle;
+
+      const timeValEl = document.getElementById('md-value-time');
+      timeValEl.textContent = '選擇場次';
+      timeValEl.classList.add('placeholder');
+      document.getElementById('md-time-dropdown').classList.remove('open');
+      document.getElementById('md-booking-next-btn').classList.remove('visible');
+
+      const bannerEl = document.getElementById('md-intro-banner-img');
+      bannerEl.style.display = 'none';
+      bannerEl.src = `images/劇照_${movieTitle}.jpg`;
+      document.getElementById('md-intro-meta').innerHTML = `
+        <div>導演：${intro.director}</div>
+        <div>演員：${intro.cast}</div>
+        <div>類型：${intro.genre}</div>
+        <div>片長：${meta.hours} 時 ${meta.mins} 分</div>
+      `;
+      document.getElementById('md-intro-synopsis').textContent = intro.synopsis;
+
+      switchMovieDetailTab('booking');
+      setMoviesView('detail');
+    }
+
+    function switchMovieDetailTab(tab) {
+      const isBooking = tab === 'booking';
+      document.getElementById('md-tab-booking').classList.toggle('active', isBooking);
+      document.getElementById('md-tab-intro').classList.toggle('active', !isBooking);
+      document.getElementById('md-panel-booking').style.display = isBooking ? 'flex' : 'none';
+      document.getElementById('md-panel-intro').style.display = isBooking ? 'none' : 'flex';
+    }
+
+    function toggleMdTimeDropdown(event) {
+      event.stopPropagation();
+      document.getElementById('md-cinema-dropdown').classList.remove('open');
+      const dropdown = document.getElementById('md-time-dropdown');
+      const willOpen = !dropdown.classList.contains('open');
+      dropdown.classList.toggle('open', willOpen);
+      if (willOpen) {
+        renderMdDateStep();
+      }
+    }
+
+    function renderMdDateStep() {
+      const header = document.getElementById('md-time-dropdown-header');
+      const list = document.getElementById('md-time-pill-list');
+      header.innerHTML = `<span class="time-dropdown-title">選擇日期</span>`;
+      list.innerHTML = '';
+      DATE_OPTIONS.forEach(dateStr => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.textContent = dateStr;
+        if (dateStr === mdSelectedDate) li.classList.add('selected');
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          mdSelectedDate = dateStr;
+          renderMdShowtimeStep();
+        });
+        list.appendChild(li);
+      });
+    }
+
+    function renderMdShowtimeStep() {
+      const header = document.getElementById('md-time-dropdown-header');
+      const list = document.getElementById('md-time-pill-list');
+      header.innerHTML = `
+        <button type="button" class="time-back-btn" onclick="event.stopPropagation(); renderMdDateStep();">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>選擇場次</span>
+        </button>
+      `;
+      list.innerHTML = '';
+      SHOWTIME_OPTIONS.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.innerHTML = `<span>${item.time}</span><span>${item.hall}</span>`;
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          mdSelectedShowtime = item;
+          const timeValEl = document.getElementById('md-value-time');
+          timeValEl.textContent = `${mdSelectedDate}  ${item.time}`;
+          timeValEl.classList.remove('placeholder');
+          document.getElementById('md-time-dropdown').classList.remove('open');
+          document.getElementById('md-booking-next-btn').classList.add('visible');
+        });
+        list.appendChild(li);
+      });
+    }
+
+    function proceedFromMovieDetailBooking() {
+      if (!detailMovieTitle || !mdSelectedDate || !mdSelectedShowtime) return;
+      const backdropEl = document.getElementById('md-jump-confirm-backdrop');
+      const cancelBtnEl = document.getElementById('md-jump-cancel-btn');
+      const confirmBtnEl = document.getElementById('md-jump-confirm-btn');
+      if (cancelBtnEl) cancelBtnEl.classList.remove('active');
+      if (confirmBtnEl) confirmBtnEl.classList.remove('active');
+      if (backdropEl) backdropEl.classList.add('open');
+    }
+
+    function closeMdJumpConfirm(event) {
+      if (event) event.stopPropagation();
+      const backdropEl = document.getElementById('md-jump-confirm-backdrop');
+      if (backdropEl) backdropEl.classList.remove('open');
+    }
+
+    function selectMdJumpAction(action) {
+      const cancelBtnEl = document.getElementById('md-jump-cancel-btn');
+      const confirmBtnEl = document.getElementById('md-jump-confirm-btn');
+      if (cancelBtnEl) cancelBtnEl.classList.toggle('active', action === 'cancel');
+      if (confirmBtnEl) confirmBtnEl.classList.toggle('active', action === 'confirm');
+
+      if (action === 'cancel') {
+        setTimeout(() => closeMdJumpConfirm(), 120);
+        return;
+      }
+
+      setTimeout(() => {
+        closeMdJumpConfirm();
+        selectedMovie = detailMovieTitle;
+        selectedDate = mdSelectedDate;
+        selectedShowtime = mdSelectedShowtime;
+        openTicketTypePage(selectedMovie);
+      }, 150);
+    }
+
+    function handleMoviesBack() {
+      if (currentMoviesView === 'detail') {
+        if (moviesEntryMode === 'title') {
+          openMoviesHomeView();
+        } else {
+          setMoviesView('list');
+        }
+      } else if (currentMoviesView === 'list') {
+        openMoviesHomeView();
+      }
+    }
+
     renderMovieOptions();
     updateTicketSummary();
     renderSeatMatrix();
     updateSeatSelectionUI();
+    renderMoviesCinemaSelector();
+
+/* ==========================================================================
+       購餐獨立分頁邏輯（首頁 → 餐點選擇 → 付款）
+       ========================================================================== */
+    let sfCurrentView = 'home';
+    let sfSelectedCinema = selectedCinema || DEFAULT_CINEMA;
+    let sfSelectedDate = null;
+    let sfFoodCounts = {};
+    let sfOpenCategories = new Set();
+    let sfPayMode = 'default';
+    let sfPaymentMethod = 'card';
+
+    function setStandaloneFoodView(viewName) {
+      sfCurrentView = viewName;
+      ['home', 'menu', 'payment'].forEach(v => {
+        const el = document.getElementById(`sf-view-${v}`);
+        if (el) el.classList.toggle('active', v === viewName);
+      });
+      const titleMap = { home: '購餐', menu: '餐點選擇', payment: '付款' };
+      const titleEl = document.getElementById('sf-header-title');
+      if (titleEl) titleEl.textContent = titleMap[viewName] || '購餐';
+    }
+
+    function openStandaloneFoodHome() {
+      sfSelectedCinema = selectedCinema || DEFAULT_CINEMA;
+      const cVal = document.getElementById('sf-value-cinema');
+      if (cVal) {
+        cVal.textContent = sfSelectedCinema;
+        cVal.classList.remove('placeholder');
+      }
+      setStandaloneFoodView('home');
+      renderSfCinemaOptions();
+      renderSfDateOptions();
+      updateSfHomeNextBtn();
+    }
+
+    function handleStandaloneFoodBack() {
+      if (sfCurrentView === 'payment') {
+        setStandaloneFoodView('menu');
+      } else if (sfCurrentView === 'menu') {
+        closeSfFoodDetail();
+        setStandaloneFoodView('home');
+      } else {
+        goToPage('page-home');
+      }
+    }
+
+    function updateSfHomeNextBtn() {
+      const btn = document.getElementById('sf-home-next-btn');
+      if (btn) btn.classList.toggle('ready', Boolean(sfSelectedCinema && sfSelectedDate));
+    }
+
+    function toggleSfCinemaDropdown(event) {
+      event.stopPropagation();
+      document.getElementById('sf-date-dropdown').classList.remove('open');
+      const drop = document.getElementById('sf-cinema-dropdown');
+      const willOpen = !drop.classList.contains('open');
+      drop.classList.toggle('open', willOpen);
+      if (willOpen) renderSfCinemaOptions();
+    }
+
+    function renderSfCinemaOptions() {
+      const listEl = document.getElementById('sf-cinema-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      CINEMA_LIST.forEach(name => {
+        const li = document.createElement('li');
+        li.className = 'option-item';
+        li.textContent = name;
+        if (name === sfSelectedCinema) li.classList.add('selected');
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sfSelectedCinema = name;
+          selectedCinema = name;
+          try {
+            localStorage.setItem(CINEMA_STORAGE_KEY, selectedCinema);
+          } catch (err) {}
+          const valEl = document.getElementById('sf-value-cinema');
+          valEl.textContent = name;
+          valEl.classList.remove('placeholder');
+          if (cinemaValueEl) {
+            cinemaValueEl.textContent = selectedCinema;
+            cinemaValueEl.classList.remove('placeholder');
+          }
+          renderCinemaOptions();
+          renderSfCinemaOptions();
+          document.getElementById('sf-cinema-dropdown').classList.remove('open');
+          updateSfHomeNextBtn();
+        });
+        listEl.appendChild(li);
+      });
+    }
+
+    function toggleSfDateDropdown(event) {
+      event.stopPropagation();
+      document.getElementById('sf-cinema-dropdown').classList.remove('open');
+      const drop = document.getElementById('sf-date-dropdown');
+      const willOpen = !drop.classList.contains('open');
+      drop.classList.toggle('open', willOpen);
+      if (willOpen) renderSfDateOptions();
+    }
+
+    function renderSfDateOptions() {
+      const listEl = document.getElementById('sf-date-pill-list');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      DATE_OPTIONS.forEach(dateStr => {
+        const li = document.createElement('li');
+        li.className = 'time-pill-item';
+        li.textContent = dateStr;
+        if (dateStr === sfSelectedDate) li.classList.add('selected');
+        li.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sfSelectedDate = dateStr;
+          const valEl = document.getElementById('sf-value-date');
+          valEl.textContent = dateStr;
+          valEl.classList.remove('placeholder');
+          document.getElementById('sf-date-dropdown').classList.remove('open');
+          updateSfHomeNextBtn();
+        });
+        listEl.appendChild(li);
+      });
+    }
+
+    function openStandaloneFoodMenu() {
+      if (!sfSelectedCinema || !sfSelectedDate) return;
+      closeSfFoodDetail();
+      switchSfFoodTab('menu');
+      renderSfFoodMenu();
+      renderSfFoodHistory();
+      updateSfFoodSummary();
+      setStandaloneFoodView('menu');
+    }
+
+    function switchSfFoodTab(tab) {
+      const isMenu = tab === 'menu';
+      document.getElementById('sf-tab-menu').classList.toggle('active', isMenu);
+      document.getElementById('sf-tab-history').classList.toggle('active', !isMenu);
+      document.getElementById('sf-menu-container').style.display = isMenu ? 'flex' : 'none';
+      document.getElementById('sf-history-container').style.display = isMenu ? 'none' : 'flex';
+      if (!isMenu) renderSfFoodHistory();
+    }
+
+    function toggleSfFoodCategory(catId) {
+      const boxEl = document.getElementById(`sf-cat-${catId}`);
+      if (sfOpenCategories.has(catId)) {
+        sfOpenCategories.delete(catId);
+        if (boxEl) boxEl.classList.remove('open');
+      } else {
+        sfOpenCategories.add(catId);
+        if (boxEl) boxEl.classList.add('open');
+      }
+    }
+
+    function changeSfFoodCount(itemId, delta) {
+      const current = sfFoodCounts[itemId] || 0;
+      sfFoodCounts[itemId] = Math.max(0, Math.min(20, current + delta));
+      renderSfFoodMenu();
+      updateSfFoodSummary();
+    }
+
+    function renderSfFoodMenu() {
+      const container = document.getElementById('sf-menu-container');
+      if (!container) return;
+
+      container.innerHTML = FOOD_MENU_DATA.map(cat => {
+        const isOpen = sfOpenCategories.has(cat.id);
+        const itemsHtml = cat.items.map(item => {
+          const count = sfFoodCounts[item.id] || 0;
+          return `
+            <div class="food-item-row">
+              <div class="food-item-info">
+                <div class="food-item-title-line">
+                  <span>${item.name}</span>
+                  <span class="food-item-price">${item.price}</span>
+                </div>
+                ${item.desc ? `<div class="food-item-desc">${item.desc}</div>` : ''}
+              </div>
+              <div class="food-stepper">
+                <button type="button" class="stepper-circle-btn ${count === 0 ? 'disabled' : ''}" onclick="changeSfFoodCount('${item.id}', -1)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+                <span class="stepper-count">${count}</span>
+                <button type="button" class="stepper-circle-btn" onclick="changeSfFoodCount('${item.id}', 1)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+              </div>
+              <div class="food-item-img-placeholder" aria-hidden="true"></div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="food-category-box ${isOpen ? 'open' : ''}" id="sf-cat-${cat.id}">
+            <div class="food-category-header" onclick="toggleSfFoodCategory('${cat.id}')">
+              <span>${cat.title}</span>
+              <svg class="food-category-arrow" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+            <div class="food-items-collapse">
+              <div class="food-items-collapse-inner">
+                <div class="food-items-list">${itemsHtml}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSfFoodHistory() {
+      const container = document.getElementById('sf-history-container');
+      if (!container) return;
+      const headerHtml = `<div class="food-history-note">僅記錄最近10筆訂單</div>`;
+      if (foodHistoryOrders.length === 0) {
+        container.innerHTML = `${headerHtml}<div class="history-empty-tip">目前尚無歷史訂單</div>`;
+        return;
+      }
+      container.innerHTML = headerHtml + foodHistoryOrders.map(order => {
+        const validItems = order.items.map(e => {
+          const info = findFoodItemById(e.id);
+          return info ? { ...info, qty: e.qty } : null;
+        }).filter(Boolean);
+        const summaryTitle = validItems.slice(0, 2).map(i => `${i.name}*${i.qty}`).join('、');
+        const remainCount = validItems.length - 2;
+        return `
+          <div class="history-order-card" id="sf-history-${order.id}">
+            <div class="history-order-header">
+              <div class="history-order-summary">
+                <div class="history-order-title">${summaryTitle}</div>
+                ${remainCount > 0 ? `<div class="history-order-sub">還有 ${remainCount} 項</div>` : ''}
+              </div>
+              <button type="button" class="history-reorder-btn" onclick="applySfHistoryOrder('${order.id}')">再次訂購</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applySfHistoryOrder(orderId) {
+      const target = foodHistoryOrders.find(o => o.id === orderId);
+      if (!target) return;
+      sfFoodCounts = {};
+      target.items.forEach(({ id, qty }) => {
+        if (findFoodItemById(id) && qty > 0) sfFoodCounts[id] = qty;
+      });
+      renderSfFoodMenu();
+      updateSfFoodSummary();
+      switchSfFoodTab('menu');
+    }
+
+    function updateSfFoodSummary() {
+      let subtotal = 0;
+      const picked = [];
+      FOOD_MENU_DATA.forEach(cat => {
+        cat.items.forEach(item => {
+          const qty = sfFoodCounts[item.id] || 0;
+          if (qty > 0) {
+            subtotal += qty * item.price;
+            picked.push({ name: item.name, price: item.price, qty, subtotal: qty * item.price });
+          }
+        });
+      });
+      const totalQty = picked.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('sf-total-amount').textContent = `金額：${subtotal} 元`;
+      document.getElementById('sf-total-count').textContent = `共 ${totalQty} 項`;
+      document.getElementById('sf-menu-next-btn').classList.toggle('disabled', totalQty === 0);
+
+      const itemsHtml = picked.length > 0
+        ? picked.map(item => `
+            <div class="detail-item-row">
+              <div>
+                <div class="detail-item-name">${item.name}</div>
+                <div class="detail-item-sub">${item.price}元 x${item.qty}</div>
+              </div>
+              <div class="detail-item-subtotal">${item.subtotal}元</div>
+            </div>
+          `).join('')
+        : '<div style="color:#868E9B; font-size:14px;">尚未選擇任何餐點</div>';
+
+      document.getElementById('sf-detail-popover').innerHTML = `
+        <div class="detail-sheet-handle"></div>
+        <div class="detail-sheet-title">已選餐點明細</div>
+        <div class="detail-item-list">${itemsHtml}</div>
+        <div class="detail-divider"></div>
+        <div class="detail-summary-rows">
+          <div class="detail-summary-row"><span>合計金額</span><span class="val-yellow">${subtotal}元</span></div>
+        </div>
+      `;
+    }
+
+    function toggleSfFoodDetail(event) {
+      if (event) event.stopPropagation();
+      const popover = document.getElementById('sf-detail-popover');
+      const backdrop = document.getElementById('sf-detail-backdrop');
+      const toggle = document.getElementById('sf-detail-toggle');
+      const nextBtn = document.getElementById('sf-menu-next-btn');
+      const closeBtn = document.getElementById('sf-close-detail-btn');
+      const willOpen = !popover.classList.contains('open');
+      popover.classList.toggle('open', willOpen);
+      backdrop.classList.toggle('open', willOpen);
+      toggle.classList.toggle('open', willOpen);
+      nextBtn.style.display = willOpen ? 'none' : 'flex';
+      closeBtn.classList.toggle('open', willOpen);
+    }
+
+    function closeSfFoodDetail(event) {
+      if (event) event.stopPropagation();
+      const popover = document.getElementById('sf-detail-popover');
+      const backdrop = document.getElementById('sf-detail-backdrop');
+      const toggle = document.getElementById('sf-detail-toggle');
+      const nextBtn = document.getElementById('sf-menu-next-btn');
+      const closeBtn = document.getElementById('sf-close-detail-btn');
+      if (popover) popover.classList.remove('open');
+      if (backdrop) backdrop.classList.remove('open');
+      if (toggle) toggle.classList.remove('open');
+      if (closeBtn) closeBtn.classList.remove('open');
+      if (nextBtn) nextBtn.style.display = 'flex';
+    }
+
+    function openStandaloneFoodPayment() {
+      sfPayMode = 'default';
+      renderSfPaymentPage();
+      setStandaloneFoodView('payment');
+    }
+
+    function toggleSfPayMode(targetMode) {
+      sfPayMode = (sfPayMode === targetMode) ? 'default' : targetMode;
+      renderSfPaymentPage();
+    }
+
+    function selectSfPaymentMethod(method) {
+      sfPaymentMethod = method;
+      document.getElementById('sf-pay-method-card').classList.toggle('active', method === 'card');
+      document.getElementById('sf-pay-method-stored').classList.toggle('active', method === 'stored');
+    }
+
+    function renderSfPaymentPage() {
+      const container = document.getElementById('sf-payment-scroll-area');
+      if (!container) return;
+
+      let totalQty = 0;
+      let totalAmount = 0;
+      const picked = [];
+      const catCounts = [];
+
+      FOOD_MENU_DATA.forEach(cat => {
+        let catQty = 0;
+        cat.items.forEach(item => {
+          const qty = sfFoodCounts[item.id] || 0;
+          if (qty > 0) {
+            catQty += qty;
+            totalQty += qty;
+            totalAmount += qty * item.price;
+            picked.push({ name: item.name, price: item.price, qty, subtotal: qty * item.price });
+          }
+        });
+        catCounts.push({ title: cat.title, qty: catQty });
+      });
+
+      let bodyHtml = '';
+      if (sfPayMode === 'default') {
+        const catGrid = catCounts.map(c => `
+          <div class="pay-default-item"><span>${c.title}</span><span>x${c.qty}</span></div>
+        `).join('');
+        bodyHtml = `
+          <div class="pay-count-line">共<span class="num-yellow">${totalQty}</span>項</div>
+          <div class="pay-default-grid">${catGrid}</div>
+        `;
+      } else if (sfPayMode === 'detail') {
+        const detailItems = picked.length > 0
+          ? picked.map(f => `
+              <div class="detail-item-row">
+                <div>
+                  <div class="detail-item-name">${f.name}</div>
+                  <div class="detail-item-sub">${f.price}元 x${f.qty}</div>
+                </div>
+                <div class="detail-item-subtotal">${f.subtotal}元</div>
+              </div>
+            `).join('')
+          : '<div style="color:#868E9B; font-size:13.5px; margin:6px 0;">未加購餐點</div>';
+        bodyHtml = `
+          <div class="pay-count-line">共<span class="num-yellow">${totalQty}</span>項</div>
+          <div class="pay-detail-list">${detailItems}</div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="pay-count-line">共<span class="num-yellow">${totalQty}</span>項</div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="sf-pickup-info-card">
+          <div>取餐影院：${sfSelectedCinema || '-'}</div>
+          <div>取餐日期：${sfSelectedDate || '-'}</div>
+        </div>
+        <div class="pay-section">
+          <div class="pay-section-header">
+            <div class="pay-header-left">
+              <span class="pay-section-title">已選餐點明細</span>
+              <button type="button" class="pay-detail-toggle-btn ${sfPayMode === 'detail' ? 'active' : ''}" onclick="toggleSfPayMode('detail')">
+                <span>詳情</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+            </div>
+            <button type="button" class="pay-collapse-btn ${sfPayMode === 'collapsed' ? 'active' : ''}" onclick="toggleSfPayMode('collapsed')">完全收合</button>
+          </div>
+          ${bodyHtml}
+          <div class="pay-subtotal-row">
+            <span>合計金額：</span>
+            <span class="val-yellow">${totalAmount}元</span>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('sf-pay-grand-total').textContent = `${totalAmount}元`;
+    }
+
+    function handleSfConfirmPayment() {
+      const backdrop = document.getElementById('sf-pay-complete-backdrop');
+      if (backdrop) backdrop.classList.add('open');
+    }
+
+    function finishSfPayment() {
+      const backdrop = document.getElementById('sf-pay-complete-backdrop');
+      if (backdrop) backdrop.classList.remove('open');
+      saveOrderToHistory(sfFoodCounts);
+      sfFoodCounts = {};
+      sfSelectedDate = null;
+      const dVal = document.getElementById('sf-value-date');
+      if (dVal) { dVal.textContent = '選擇日期'; dVal.classList.add('placeholder'); }
+      openStandaloneFoodHome();
+    }
+
   </script>
 
   <script>
@@ -4691,7 +6463,6 @@
         const isMobile = window.matchMedia('(max-width: 768px) and (pointer: coarse), (max-width: 520px)').matches;
 
         if (isMobile) {
-          // 首次或轉向時鎖定高度，跳出鍵盤時高度變小不跟著縮放
           if (lockedMobileH === null || rawH > lockedMobileH) {
             lockedMobileH = rawH;
           }
