@@ -2274,27 +2274,21 @@
         height: 100%;
         margin: 0;
         padding: 0;
-        /* 上深紫 → 中白 → 下淺紫，讓左右留白自然融入各區塊 */
-        background: linear-gradient(
-          to bottom,
-          var(--color-header-bg) 0%,
-          var(--color-header-bg) 16%,
-          #FFFFFF 16%,
-          #FFFFFF 88%,
-          #EDEAF1 88%,
-          #EDEAF1 100%
-        );
+        background-color: #000000;
         overflow: hidden;
         position: fixed;
         inset: 0;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+        display: grid;
+        place-items: center;
       }
 
       #phone-frame {
         position: relative;
-        flex: 0 0 auto;
+        left: auto;
+        right: auto;
+        top: auto;
+        bottom: auto;
+        margin: 0;
         width: 393px;
         height: 852px;
         max-width: none;
