@@ -188,7 +188,8 @@
     #page-home .booking-entry-card {
       position: absolute;
       top: 27px;
-      left: 30px;
+      left: 50%;
+      transform: translateX(-50%);
       width: 313px;
       height: 60px;
       margin: 0;
@@ -2792,6 +2793,24 @@
         content: none;
       }
     }
+
+    #page-home .home-content {
+      width: 100% !important;
+    }
+
+    #page-home .booking-entry-card,
+    #page-home #carousel-hot,
+    #page-home #carousel-event {
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) !important;
+    }
+
+    #page-home .section-title:nth-of-type(1),
+    #page-home .section-title:nth-of-type(2) {
+      left: calc(50% - 156.5px) !important;
+    }
+
   </style>
 </head>
 <body>
