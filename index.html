@@ -2934,6 +2934,12 @@
         targetPage.classList.add('active');
       }
 
+      if (pageId === 'page-booking') {
+        clearMovieSelectionOnly();
+        resetTimeAndTicketSelections();
+        renderMovieOptions('');
+      }
+
       const navTargetId = (
         pageId === 'page-booking' ||
         pageId === 'page-ticket-type' ||
@@ -3034,6 +3040,21 @@
       });
     }
 
+    function clearMovieSelectionOnly() {
+      selectedMovie = null;
+      if (movieValueEl) {
+        movieValueEl.textContent = '選擇電影';
+        movieValueEl.classList.add('placeholder');
+        movieValueEl.classList.remove('two-line');
+      }
+      const timeCardEl = document.getElementById('card-time');
+      if (timeCardEl) timeCardEl.classList.add('disabled');
+      if (movieSearchInputEl) {
+        movieSearchInputEl.value = '';
+        if (searchClearBtnEl) searchClearBtnEl.classList.remove('visible');
+      }
+    }
+
     function resetTimeAndTicketSelections() {
       selectedDate = null;
       selectedShowtime = null;
@@ -3046,7 +3067,6 @@
       selectedSeats = [];
       updateTicketSummary();
     }
-
     function selectCinema(cinemaName) {
       const changed = selectedCinema !== cinemaName;
       selectedCinema = cinemaName;
