@@ -3519,10 +3519,12 @@
     <!-- 頁面 4～6：底部功能狀態欄其他分頁 -->
    <section id="page-food" class="page">
       <header class="app-header">
+        <h1 id="sf-header-home-title">購餐</h1>
         <button
           type="button"
           class="back-btn"
           id="sf-header-back-btn"
+          style="display: none;"
           aria-label="返回"
           onclick="handleStandaloneFoodBack()"
         >
@@ -4355,13 +4357,41 @@
         const sfDateDrop = document.getElementById('sf-date-dropdown');
         if (sfDateDrop) sfDateDrop.classList.remove('open');
       }
-      if (!event.target.closest('#md-time-group')) {
-        const mdDrop = document.getElementById('md-time-dropdown');
-        if (mdDrop) mdDrop.classList.remove('open');
-      }
+
       if (!event.target.closest('#movie-search-input')) movieSearchInputEl.blur();
     });
 
+        const MOVIE_IMAGE_MAP = {
+      '破墓': '01',
+      '排球少年！！垃圾場的決戰': '02',
+      '排球少年！！VS 小巨人': '03',
+      '名偵探柯南：100萬美元的五稜星': '04',
+      '芙莉歐莎：瘋狂麥斯傳奇篇章': '05',
+      '腦筋急轉彎 2': '06',
+      '哥吉拉與金剛：新帝國': '07',
+      '鬼滅之刃：無限城篇': '08',
+      '鬼才之道': '09',
+      '角頭－大橋頭': '10',
+      '猩球崛起：王國誕生': '11',
+      '周處除三害': '12',
+      '沙丘：第二部': '13',
+      '死侍與金鋼狼': '14',
+      '異形：羅穆路斯': '15',
+      '荒野機器人': '16'
+    };
+
+    function getMoviePosterSrc(title) {
+      const clean = String(title || '').replace(/[\r\n]+/g, '').trim();
+      const code = MOVIE_IMAGE_MAP[clean];
+      return code ? `images/poster-${code}.jpg` : `images/海報_${clean}.jpg`;
+    }
+
+    function getMovieStillSrc(title) {
+      const clean = String(title || '').replace(/[\r\n]+/g, '').trim();
+      const code = MOVIE_IMAGE_MAP[clean];
+      return code ? `images/still-${code}.jpg` : `images/劇照_${clean}.jpg`;
+    }
+    
     const MOVIE_META_DB = {
       '破墓': { releaseDate: '2026-12-18', hours: 2, mins: 14, tags: ['懸疑驚悚', '民俗靈異', '韓影'] },
       '排球少年！！垃圾場的決戰': { releaseDate: '2026-12-12', hours: 1, mins: 25, tags: ['熱血運動', '動畫電影', '青春成長'] },
@@ -4407,8 +4437,9 @@
 
       const posterImgEl = document.getElementById('ticket-poster-img');
       posterImgEl.style.display = 'none';
-      posterImgEl.src = `images/海報_${movieTitle}.jpg`;
+      posterImgEl.src = getMoviePosterSrc(movieTitle);
       posterImgEl.alt = `${movieTitle} 海報`;
+
 
       document.getElementById('ticket-movie-title').textContent = movieTitle;
       document.getElementById('ticket-release-date').textContent = meta.releaseDate;
@@ -5741,8 +5772,9 @@
         return `
         <div class="movie-grid-card" onclick="openMovieDetailView('${title.replace(/'/g, "\\'")}', '${sourceMode}')">
           <div class="movie-grid-poster">
-            <img src="images/海報_${title}.jpg" alt="${title}" onerror="this.style.display='none'" />
+            <img src="${getMoviePosterSrc(title)}" alt="${title}" onerror="this.style.display='none'" />
           </div>
+
           <div class="movie-grid-title">${displayTitle}</div>
         </div>
       `;
@@ -5859,7 +5891,7 @@
 
       const posterEl = document.getElementById('md-poster-img');
       posterEl.style.display = 'none';
-      posterEl.src = `images/海報_${movieTitle}.jpg`;
+      posterEl.src = getMoviePosterSrc(movieTitle);
       document.getElementById('md-movie-title').textContent = movieTitle;
       document.getElementById('md-release-date').textContent = meta.releaseDate;
       document.getElementById('md-duration').innerHTML = `<strong>${meta.hours}</strong> hr <strong>${meta.mins}</strong> min`;
@@ -5879,9 +5911,10 @@
       document.getElementById('md-time-dropdown').classList.remove('open');
       document.getElementById('md-booking-next-btn').classList.remove('visible');
 
-      const bannerEl = document.getElementById('md-intro-banner-img');
+            const bannerEl = document.getElementById('md-intro-banner-img');
       bannerEl.style.display = 'none';
-      bannerEl.src = `images/劇照_${movieTitle}.jpg`;
+      bannerEl.src = getMovieStillSrc(movieTitle);
+
       document.getElementById('md-intro-meta').innerHTML = `
         <div>導演：${intro.director}</div>
         <div>演員：${intro.cast}</div>
@@ -6032,6 +6065,12 @@
         const el = document.getElementById(`sf-view-${v}`);
         if (el) el.classList.toggle('active', v === viewName);
       });
+      const isHome = viewName === 'home';
+      const homeTitleEl = document.getElementById('sf-header-home-title');
+      const backBtnEl = document.getElementById('sf-header-back-btn');
+      if (homeTitleEl) homeTitleEl.style.display = isHome ? 'block' : 'none';
+      if (backBtnEl) backBtnEl.style.display = isHome ? 'none' : 'flex';
+
       const titleMap = { home: '購餐', menu: '餐點選擇', payment: '付款' };
       const titleEl = document.getElementById('sf-header-title');
       if (titleEl) titleEl.textContent = titleMap[viewName] || '購餐';
