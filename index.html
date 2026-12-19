@@ -2529,7 +2529,7 @@
       flex-direction: column;
       gap: 14px;
       position: relative;
-      padding-bottom: 72px;
+      padding-bottom: 82px;
     }
 
     .movie-detail-intro-panel {
@@ -3317,6 +3317,55 @@
       fill: none;
       stroke-width: 1.7;
       flex-shrink: 0;
+    }
+
+/* ==========================================================================
+       統一所有頁面黃色下一步圓形按鈕：全部絕對定位鎖在 right: 22px; bottom: 22px;
+       ========================================================================== */
+    .booking-next-btn,
+    .movies-cinema-next-btn,
+    .sf-home-next-btn,
+    .ticket-next-btn,
+    .seat-next-btn {
+      position: absolute !important;
+      right: 22px !important;
+      bottom: 22px !important;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 25;
+      transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.18s ease,
+        filter 0.15s ease;
+    }
+
+    /* 幫左側內容預留按鈕空間，避免重疊 */
+    .ticket-bottom-bar,
+    .food-bottom-bar {
+      padding-right: 96px;
+      padding-bottom: 22px;
+      min-height: 92px;
+    }
+
+    .seat-bottom-panel {
+      padding-right: 96px;
+      padding-bottom: 22px;
+    }
+
+    /* 按下向內微縮（排除尚未啟用的按鈕） */
+    .booking-next-btn:active,
+    .movies-cinema-next-btn:active,
+    .ticket-next-btn:not(.disabled):active,
+    .seat-next-btn.ready:active,
+    .sf-home-next-btn.ready:active {
+      transform: scale(0.88);
+      transition-duration: 0.08s;
     }
 
   </style>
@@ -5052,6 +5101,10 @@
       return code ? `images/poster-${code}.jpg` : `images/海報_${clean}.jpg`;
     }
 
+    function getFoodItemImgSrc(itemId) {
+      return `images/food-${itemId}.jpeg`;
+    }
+
     function getMovieStillSrc(title) {
       const clean = String(title || '').replace(/[\r\n]+/g, '').trim();
       const code = MOVIE_IMAGE_MAP[clean];
@@ -5921,7 +5974,14 @@
                   </svg>
                 </button>
               </div>
-              <div class="food-item-img-placeholder" aria-hidden="true"></div>
+              <div class="food-item-img-placeholder">
+                <img
+                  src="${getFoodItemImgSrc(item.id)}"
+                  alt="${item.name}"
+                  style="width:100%; height:100%; object-fit:cover; border-radius:10px; display:block;"
+                  onerror="this.style.display='none'"
+                />
+              </div>
             </div>
           `;
         }).join('');
@@ -6900,7 +6960,14 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
               </div>
-              <div class="food-item-img-placeholder" aria-hidden="true"></div>
+              <div class="food-item-img-placeholder">
+               <img
+                  src="${getFoodItemImgSrc(item.id)}"
+                  alt="${item.name}"
+                  style="width:100%; height:100%; object-fit:cover; border-radius:10px; display:block;"
+                  onerror="this.style.display='none'"
+                />
+              </div>
             </div>
           `;
         }).join('');
