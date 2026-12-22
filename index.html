@@ -1365,19 +1365,27 @@
       z-index: 10;
     }
 
-    .seat-status-header {
+   .seat-status-header {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      padding-right: 12px;
       font-size: 15px;
       font-weight: 700;
       line-height: 1.3;
     }
 
     .seat-available-text { color: var(--color-ink); }
-    .seat-picked-text { color: var(--color-yellow); transition: color 0.15s ease; }
+    .seat-picked-text {
+      color: var(--color-yellow);
+      margin-left: auto;
+      padding-right: 12px;
+      text-align: right;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
     .seat-picked-text.complete { color: var(--color-header-bg); }
 
     .seat-bottom-main {
@@ -3354,8 +3362,12 @@
     }
 
     .seat-bottom-panel {
-      padding-right: 96px;
+      padding-right: 20px !important;
       padding-bottom: 22px;
+    }
+
+    #page-seat-selection .seat-bottom-main {
+      padding-right: 76px;
     }
 
     /* 按下向內微縮（排除尚未啟用的按鈕） */
@@ -3366,6 +3378,62 @@
     .sf-home-next-btn.ready:active {
       transform: scale(0.88);
       transition-duration: 0.08s;
+    }
+
+    /* 讓票種展開欄的 X 取消按鈕對齊黃色下一步按鈕位置＋微縮彈回 */
+    .ticket-close-detail-btn,
+    .food-close-detail-btn {
+      position: absolute !important;
+      right: 22px !important;
+      bottom: 22px !important;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: var(--color-yellow);
+      border: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 25;
+      transition:
+        transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.18s ease,
+        filter 0.15s ease;
+    }
+
+    .ticket-close-detail-btn.open,
+    .food-close-detail-btn.open {
+      display: flex;
+    }
+
+    .ticket-close-detail-btn:active,
+    .food-close-detail-btn:active {
+      transform: scale(0.88);
+      transition-duration: 0.08s;
+    }
+
+    .seat-bottom-panel {
+      padding-right: 20px !important;
+      padding-bottom: 22px;
+    }
+
+    #page-seat-selection .seat-bottom-main {
+      padding-right: 76px; /* 20 + 76 = 96px，只替黃色圓形按鈕留空間 */
+    }
+
+    /* 劃位頁：可選座位數靠左、已選座位數靠右並對齊右側排字母 */
+    #page-seat-selection .seat-status-header {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      width: 100% !important;
+      padding: 0 4px 0 0 !important; /* 與 .seat-bottom-panel 的 20px 相加約 24px，對齊右側 A~H */
+      box-sizing: border-box !important;
+    }
+
+    #page-seat-selection .seat-picked-text {
+      margin-left: auto !important;
+      text-align: right !important;
+      white-space: nowrap !important;
     }
 
   </style>
@@ -3400,13 +3468,13 @@
         <div class="carousel-box hot-movies" id="carousel-hot">
           <div class="carousel-track">
             <div class="carousel-slide slide-clean">
-              <img src="images/hot-1.jpg" alt="近期熱門圖片 1" onerror="this.style.display='none'" />
+              <img src="images/hot-1.webp" alt="近期熱門圖片 1" onerror="this.style.display='none'" />
             </div>
             <div class="carousel-slide slide-tinted-1">
-              <img src="images/hot-2.jpg" alt="近期熱門圖片 2" onerror="this.style.display='none'" />
+              <img src="images/hot-2.webp" alt="近期熱門圖片 2" onerror="this.style.display='none'" />
             </div>
             <div class="carousel-slide slide-tinted-2">
-              <img src="images/hot-3.jpg" alt="近期熱門圖片 3" onerror="this.style.display='none'" />
+              <img src="images/hot-3.webp" alt="近期熱門圖片 3" onerror="this.style.display='none'" />
             </div>
           </div>
           <div class="tap-zone left" title="點擊切換上一張" onclick="hotCarousel.prev()"></div>
@@ -3422,13 +3490,13 @@
         <div class="carousel-box events" id="carousel-event">
           <div class="carousel-track">
             <div class="carousel-slide slide-clean">
-              <img src="images/event-1.jpg" alt="焦點活動圖片 1" onerror="this.style.display='none'" />
+              <img src="images/event-1.webp" alt="焦點活動圖片 1" onerror="this.style.display='none'" />
             </div>
             <div class="carousel-slide slide-tinted-1">
-              <img src="images/event-2.jpg" alt="焦點活動圖片 2" onerror="this.style.display='none'" />
+              <img src="images/event-2.webp" alt="焦點活動圖片 2" onerror="this.style.display='none'" />
             </div>
             <div class="carousel-slide slide-tinted-2">
-              <img src="images/event-3.jpg" alt="焦點活動圖片 3" onerror="this.style.display='none'" />
+              <img src="images/event-3.webp" alt="焦點活動圖片 3" onerror="this.style.display='none'" />
             </div>
           </div>
           <div class="tap-zone left" title="點擊切換上一張" onclick="eventCarousel.prev()"></div>
@@ -4110,7 +4178,7 @@
         <main class="sf-home-content">
           <div class="sf-banner-box">
             <img
-              src="images/food-banner.jpg"
+              src="images/food-banner.webp"
               alt="購餐宣傳圖"
               onerror="this.style.display='none'"
             />
@@ -5098,17 +5166,17 @@
     function getMoviePosterSrc(title) {
       const clean = String(title || '').replace(/[\r\n]+/g, '').trim();
       const code = MOVIE_IMAGE_MAP[clean];
-      return code ? `images/poster-${code}.jpg` : `images/海報_${clean}.jpg`;
+      return code ? `images/poster-${code}.webp` : `images/海報_${clean}.webp`;
     }
 
     function getFoodItemImgSrc(itemId) {
-      return `images/food-${itemId}.jpeg`;
+      return `images/food-${itemId}.webp`;
     }
 
     function getMovieStillSrc(title) {
       const clean = String(title || '').replace(/[\r\n]+/g, '').trim();
       const code = MOVIE_IMAGE_MAP[clean];
-      return code ? `images/still-${code}.jpg` : `images/劇照_${clean}.jpg`;
+      return code ? `images/still-${code}.webp` : `images/劇照_${clean}.webp`;
     }
     
     const MOVIE_META_DB = {
@@ -7215,7 +7283,7 @@
     /* ==========================================================================
        票券頁模擬資料（四分類各 2-3 筆，QR Code 統一使用 images/qrcode.jpeg）
        ========================================================================== */
-    const TICKET_QR_SRC = 'images/qrcode.jpeg';
+    const TICKET_QR_SRC = 'images/qrcode.webp';
 
     const MOCK_TICKETS_DATA = {
       movie: [
